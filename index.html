@@ -164,6 +164,65 @@ h4.grp{font-size:15px;font-weight:800;margin:14px 0 2px;color:var(--mut)}
 select{appearance:auto}
 .conn{display:flex;align-items:center;gap:8px;color:var(--mut);font-weight:600}
 .conn .spin{border-color:#6a35d955;border-top-color:var(--pur)}
+
+/* compact density (like chat apps): smaller type, tighter spacing, tap targets stay >= 40px */
+body{font-size:15px;line-height:1.4}
+button{min-height:42px;padding:0 14px}
+input,select,textarea{font-size:15px;min-height:42px;border-radius:12px}
+textarea{min-height:72px}
+.wrap{padding-left:10px;padding-right:10px;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+.card{border-radius:20px;padding:14px;margin-bottom:10px}
+.small,.note{font-size:14px}
+.dn h1{font-size:17px}
+.icon{width:42px}
+.mb{gap:10px;margin-top:12px}
+.mb .hd{font-size:15px}.mb .hd span{font-size:14px}
+.mb .tr{height:10px;margin-top:4px}
+.ex{gap:8px 14px}.ex .hd{font-size:13px}.ex .tr{height:6px;margin-top:3px}
+.low{font-size:14px;padding:10px 12px;border-radius:14px}
+.seg{margin-top:10px;padding:3px}.seg button{min-height:38px}
+.mh h2{font-size:19px}
+.pill{font-size:12px;padding:3px 10px}
+.mini{gap:8px;margin:10px 0}.mini div{font-size:13px}.mini strong{font-size:16px}
+.t{height:6px;margin-top:4px}
+.focus{font-size:15px;padding:10px 12px;border-radius:14px}.focus small{font-size:13px}
+li.row{gap:8px;padding:6px 0;border-top-width:1px}
+li.row .nm small{font-size:13px;line-height:1.35}
+li.row label.nm,button.nm.rb{font-size:15px;padding:4px 0;min-height:40px}
+button.nm.rb .ed{font-size:12px}
+.x{width:36px;min-height:40px;font-size:16px}
+li.row .ck{width:22px;height:22px;min-height:22px}
+li.row.on{border-radius:12px;padding-inline:6px}
+.qn{min-width:2em;font-size:14px}
+h3.lbl{font-size:14px;margin:12px 0 6px}
+.chip{padding:6px 12px;border-radius:14px}
+.chip.sg{padding:8px 12px;gap:4px}.chip.sg .sn{font-size:15px}.chip.sg .sn small{font-size:13px}
+.chip small{font-size:13px}
+.tag{font-size:12px;padding:1px 7px}
+.acts{gap:6px;margin-top:10px}
+.mini.sm{margin:6px 0 0}.mini.sm div{font-size:13px}
+.meal.closed{padding-block:10px}
+.tab{padding:4px;bottom:max(8px,env(safe-area-inset-bottom))}
+.tab button{min-height:44px;font-size:12px}.tab button svg{width:20px;height:20px}
+dialog{border-radius:22px}
+.dh{padding:14px 14px 6px}.dh h2{font-size:18px}
+.db{padding:2px 14px 16px}
+label{font-size:13px;margin:10px 0 4px}
+.opt{padding:10px 12px;border-radius:14px}.opt small{font-size:13px}
+.days button{min-width:44px}
+.res b{font-size:22px}
+#ob h1{font-size:26px}
+.fcw{padding:8px 0 2px}
+.farr{width:38px;min-height:38px;font-size:18px}
+.fchips button{min-height:36px;font-size:14px;padding:0 12px}
+h4.grp{font-size:13px;margin:10px 0 0}
+#toast{bottom:calc(68px + env(safe-area-inset-bottom));font-size:14px}
+#toast button{min-height:36px}
+details summary{min-height:40px}
+li.row.on{flex-wrap:wrap;row-gap:0}
+.qty{flex-basis:100%;display:flex;align-items:center;justify-content:flex-end;gap:2px;font-size:13px;padding-bottom:4px}
+.qty .mut{margin-right:auto;padding-left:30px}
+.qty .x{width:34px;min-height:34px;border-radius:50%;background:#fff;color:var(--pur);font-weight:800}
 </style>
 </head>
 <body>
@@ -369,7 +428,7 @@ function renderMeals(){
       '<div class="body"><div class="mini">'+MK.map(([m,n])=>'<div>'+n+'<strong>'+r(pr.e[m])+' / '+r(pr.t[m])+' g</strong><div class="t"><i style="width:'+Math.min(100,pr.t[m]?pr.e[m]/pr.t[m]*100:0)+'%;background:'+COL[m]+'"></i></div></div>').join('')+'</div>'+
       '<div class="focus">'+pr.msg+(pr.why?'<small>'+pr.why+'</small>':'')+'</div>'+
       (items.length?'<ul style="margin-top:12px">'+items.map((x,k)=>'<li class="row"><button class="nm rb" data-ed="'+i+','+k+'">'+esc(x.n)+(x.q!==1?' ×'+fmt(x.q,1):'')+'<small>'+macroLine({p:x.p*x.q,c:x.c*x.q,f:x.f*x.q})+'</small></button><button class="x" data-del="'+i+','+k+'" aria-label="Usuń '+esc(x.n)+'">✕</button></li>').join('')+'</ul><button class="lnk" data-savec="'+i+'">Zapisz ten posiłek na później</button>':'')+
-      '<div class="acts"><button class="pri-btn" data-log="'+i+'">Dodaj</button><button class="soft" data-ai="'+i+'">Zdjęcie lub opis</button>'+
+      '<div class="acts"><button class="pri-btn" data-log="'+i+'">Dodaj</button><button class="soft" data-ai="'+i+'">Opisz</button>'+
       (yItems.length&&!items.length?'<button class="ghost wide" data-rep="'+i+'">To samo co wczoraj</button>':'<button class="ghost wide" data-quick="'+i+'">Wpisz gramy</button>')+'</div></div></div>';
   }).join('');
 }
@@ -394,7 +453,7 @@ function renderSet(){
    '<p class="small"><b>Cele dzienne</b> to standardowe normy dla dorosłych. <b>Błonnik</b>: 25 g dla kobiet, 38 g dla mężczyzn. <b>Żelazo</b>: 18 mg dla kobiet w wieku 19–50 lat (pokrywa straty przy miesiączce), w innych przypadkach 8 mg. <b>Wapń</b>: 1000 mg, dla kobiet po 50. roku życia 1200 mg. <b>Witamina D</b>: 15 µg (600 j.m.). <b>Omega-3</b>: ok. 250 mg EPA+DHA, czyli tych z tłustych ryb. <b>Owoce i warzywa</b>: 5 porcji po ok. 80 g.</p>'+
    '<p class="small">Witaminę D i omega-3 trudno dostarczyć z jedzenia, jeśli nie jesz tłustych ryb. W Polsce od października do kwietnia witaminę D zwykle się suplementuje, warto zapytać lekarza. Zapotrzebowanie na żelazo bywa bardzo różne, więc przy częstym zmęczeniu lepsze od zgadywania jest badanie krwi.</p>'+
    '<p class="small mut">To szacunki, nie porada medyczna. Jeśli przez 2–3 tygodnie waga albo energia idą w złą stronę, zacznij od zmiany węgli.</p></details></div>'+
-   keyCard()+'<div class="card"><h2 style="font-size:22px">Twoje dane</h2><p class="small">Wszystko, co tu wpisujesz, jest zapisane tylko na tym urządzeniu. Nie trafia do Claude ani na żaden serwer. Do Claude wysyłany jest wyłącznie opis lub zdjęcie z „Zdjęcie lub opis”, w chwili szacowania. Wyczyszczenie danych przeglądarki albo odinstalowanie aplikacji usuwa też dane, więc co jakiś czas pobierz kopię.</p>'+
+   keyCard()+'<div class="card"><h2 style="font-size:22px">Twoje dane</h2><p class="small">Wszystko, co tu wpisujesz, jest zapisane tylko na tym urządzeniu. Nie trafia do Claude ani na żaden serwer. Do Claude wysyłany jest wyłącznie opis lub zdjęcie z „Opisz”, w chwili szacowania. Wyczyszczenie danych przeglądarki albo odinstalowanie aplikacji usuwa też dane, więc co jakiś czas pobierz kopię.</p>'+
    '<div class="grid2" style="margin:10px 0"><button class="soft" id="exp">Pobierz kopię</button><label for="imp" class="ghost" style="display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:999px;border:2px solid var(--line);background:#fff;font-weight:600;cursor:pointer;margin:0">Wczytaj kopię</label><input id="imp" type="file" accept="application/json,.json" hidden></div>'+
    '<button class="ghost" id="reset" style="width:100%">Wyczyść wszystkie dane</button></div>';
 }
@@ -437,7 +496,7 @@ function openLog(i){
 function drawDone(){const n=Object.keys(qty).length,b=$('ldone');b.disabled=!n;b.textContent=n?'Gotowe · dodaj '+n:'Zaznacz produkty'}
 function rowHtml(x){const on=x.id in qty,id=esc(x.id);
   return '<li class="row'+(on?' on':'')+'"><input type="checkbox" class="ck" id="lk-'+id+'" data-tick="'+id+'"'+(on?' checked':'')+'><label for="lk-'+id+'" class="nm">'+esc(x.n)+'<small>'+(x.items?esc(x.items.map(y=>y.n).join(', '))+' · '+macroLine(sum(x.items)):esc(x.s)+' · '+macroLine(x))+'</small></label>'+
-  (on?'<button class="x" data-qm="'+id+'" aria-label="Mniej: '+esc(x.n)+'">−</button><span class="qn">'+fmt(qty[x.id],1)+'×</span><button class="x" data-qp="'+id+'" aria-label="Więcej: '+esc(x.n)+'">+</button>':'')+'</li>'}
+  (on?'<span class="qty"><span class="mut">Ile porcji</span><button class="x" data-qm="'+id+'" aria-label="Mniej: '+esc(x.n)+'">−</button><span class="qn">'+fmt(qty[x.id],1)+'×</span><button class="x" data-qp="'+id+'" aria-label="Więcej: '+esc(x.n)+'">+</button></span>':'')+'</li>'}
 function drawLog(){
   const q=($('q').value||'').toLowerCase(),cnt=counts();
   for(const b of $('fc').children)b.setAttribute('aria-pressed',b.dataset.fc===fcat);
@@ -451,7 +510,7 @@ function drawLog(){
     if(fav.length)html+='<h4 class="grp">Często jedzone</h4><ul>'+fav.map(rowHtml).join('')+'</ul>';
     for(const[k,n]of CATS){const g=fs.filter(x=>x.cat===k);if(g.length)html+='<h4 class="grp">'+n+'</h4><ul>'+g.map(rowHtml).join('')+'</ul>'}
   }else html+='<ul style="margin-top:8px">'+fs.map(rowHtml).join('')+'</ul>';
-  $('ll').innerHTML=html+(fs.length||zs.length?'':'<p class="note">Nic nie pasuje. Spróbuj „Zdjęcie lub opis”.</p>');
+  $('ll').innerHTML=html+(fs.length||zs.length?'':'<p class="note">Nic nie pasuje. Spróbuj „Opisz”.</p>');
   drawDone();
 }
 function openQuick(i){
@@ -493,7 +552,7 @@ async function openAI(i){
   aiMeal=i;aiImg=null;aiItems=[];
   if(apiKey())canImg=true;
   else if(!sample){
-    openDlg('Zdjęcie lub opis','<p class="conn"><span class="spin"></span>Łączę się z Claude…</p>');
+    openDlg('Opisz posiłek','<p class="conn"><span class="spin"></span>Łączę się z Claude…</p>');
     if(!inApp)await getSample(8000);
     if(!dlg.open)return;
     if(!sample){$('dbody').innerHTML=inApp?'<p class="note">Tutaj szacowanie wymaga płatnego klucza API. Za darmo: otwórz wersję na claude.ai, opisz posiłek tam i stuknij „Wyślij do aplikacji Makro”. Posiłek i nowe produkty pojawią się tutaj.</p><a class="pri-btn" href="https://claude.ai/artifact/NmMPNJ3CnJGDhrM6EVRbSy" target="_blank" rel="noopener" style="margin-top:12px">Otwórz claude.ai</a>':'<p class="note">Nie udało się połączyć z Claude. Spróbuj odświeżyć stronę. Na razie możesz wybrać z listy albo wpisać gramy.</p>';return}
