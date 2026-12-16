@@ -437,7 +437,7 @@ function renderMeals(){
       '<div class="focus">'+pr.msg+(pr.why?'<small>'+pr.why+'</small>':'')+'</div>'+
       (items.length?'<ul style="margin-top:12px">'+items.map((x,k)=>'<li class="row"><button class="nm rb" data-ed="'+i+','+k+'">'+esc(x.n)+(x.q!==1?' ×'+fmt(x.q,1):'')+'<small>'+macroLine({p:x.p*x.q,c:x.c*x.q,f:x.f*x.q})+'</small></button><button class="x" data-del="'+i+','+k+'" aria-label="Usuń '+esc(x.n)+'">✕</button></li>').join('')+'</ul>'+((z=>z?'<p class="small mut" style="margin:6px 0 0">Zapisany jako: '+esc(z.n)+'</p>':'<button class="lnk" data-savec="'+i+'">Zapisz ten posiłek na później</button>')(savedAs(items))):'')+
       '<div class="acts"><button class="pri-btn" data-log="'+i+'">Dodaj</button><button class="soft" data-ai="'+i+'">Opisz</button>'+
-      (yItems.length&&!items.length?'<button class="ghost wide" data-rep="'+i+'">To samo co wczoraj</button>':'<button class="ghost wide" data-quick="'+i+'">Wpisz gramy</button>')+'</div></div></div>';
+      (yItems.length&&!items.length?'<button class="ghost wide" data-rep="'+i+'">To samo co wczoraj</button>':'')+'</div></div></div>';
   }).join('');
 }
 function renderFoods(){
@@ -563,7 +563,7 @@ async function openAI(i){
     openDlg('Opisz posiłek','<p class="conn"><span class="spin"></span>Łączę się z Claude…</p>');
     if(!inApp)await getSample(8000);
     if(!dlg.open)return;
-    if(!sample){$('dbody').innerHTML=inApp?'<p class="note">Tutaj szacowanie wymaga płatnego klucza API. Za darmo: otwórz wersję na claude.ai, opisz posiłek tam i stuknij „Wyślij do aplikacji Makro”. Posiłek i nowe produkty pojawią się tutaj.</p><a class="pri-btn" href="https://claude.ai/artifact/NmMPNJ3CnJGDhrM6EVRbSy" target="_blank" rel="noopener" style="margin-top:12px">Otwórz claude.ai</a>':'<p class="note">Nie udało się połączyć z Claude. Spróbuj odświeżyć stronę. Na razie możesz wybrać z listy albo wpisać gramy.</p>';return}
+    if(!sample){$('dbody').innerHTML=inApp?'<p class="note">Tutaj szacowanie wymaga płatnego klucza API. Za darmo: otwórz wersję na claude.ai, opisz posiłek tam i stuknij „Wyślij do aplikacji Makro”. Posiłek i nowe produkty pojawią się tutaj.</p><a class="pri-btn" href="https://claude.ai/artifact/NmMPNJ3CnJGDhrM6EVRbSy" target="_blank" rel="noopener" style="margin-top:12px">Otwórz claude.ai</a>':'<p class="note">Nie udało się połączyć z Claude. Spróbuj odświeżyć stronę. Na razie możesz wybrać z listy.</p>';return}
   }
   openDlg(MEALS[i]+': co było na talerzu?',
    '<label for="ai-t">Opisz, jak w SMS-ie do znajomych</label><textarea id="ai-t" placeholder="np. dwa jajka sadzone, kromka chleba z masłem, kawa z mlekiem, albo kebab w bułce, duży"></textarea>'+
