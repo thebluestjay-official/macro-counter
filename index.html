@@ -275,7 +275,7 @@ const CATN=Object.fromEntries(CATS.map(c=>[c[0],c[1]])),SUGG=new Set(CATS.filter
 // [id, name, serving, cat, P, C, F, fiber g, fruit/veg portions, iron mg, calcium mg, vit D µg, omega-3 EPA+DHA mg]. Approximate values.
 const START_FOODS=[
 ['m0','Serek wiejski','kubek 200 g','nabial',22,4,10,0,0,0.2,150,0,0],['m1','Jogurt naturalny','kubek 150 g','nabial',6,7,4,0,0,0.1,180,0,0],['m2','Mleko','szklanka 250 ml','nabial',8.5,12,5,0,0,0.1,300,0,0],
-['m3','Mozzarella','pół kulki, 60 g','nabial',11,1,11,0,0,0.2,300,0.2,0],['m4','Ser cheddar','plaster 20 g','nabial',5,0,7,0,0,0.1,145,0.1,0],['m5','Szynka','plaster 20 g','nabial',3.5,0.5,1,0,0,0.2,2,0.1,0],
+['m3','Mozzarella','cała kulka, 125 g','nabial',23,1.5,22,0,0,0.3,400,0.4,0],['m4','Ser cheddar','plaster 20 g','nabial',5,0,7,0,0,0.1,145,0.1,0],['m5','Szynka','plaster 20 g','nabial',3.5,0.5,1,0,0,0.2,2,0.1,0],
 ['m6','Pesto','łyżka','dodatki',1,1,7,0.2,0,0.1,30,0,0],['m7','Orzechy','garść, 30 g','dodatki',5,6,15,2.5,0,1,30,0,0],
 ['m8','Rodzynki','2 łyżki, 20 g','dodatki',0.5,16,0,0.8,0.7,0.4,10,0,0],['m9','Suszona żurawina','2 łyżki, 20 g','dodatki',0,16,0.3,1,0.7,0.1,2,0,0],
 ['m10','Mrożone maliny','3 łyżki, 40 g','owoce',0.5,5,0.3,2.6,0.5,0.3,10,0,0],['m11','Mrożone borówki','3 łyżki, 40 g','owoce',0.3,6,0.1,1,0.5,0.1,2,0,0],
@@ -297,7 +297,7 @@ function calcMicros(pf){
 
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S)S={foods:START_FOODS.map(x=>({...x})),days:{},tg:{rest:{p:130,c:180,f:60},workout:{p:130,c:240,f:55}},wdays:[2,5],wtime:2,mi:{...MI_DEFAULT},combos:[],v:6};
+if(!S)S={foods:START_FOODS.map(x=>({...x})),days:{},tg:{rest:{p:130,c:180,f:60},workout:{p:130,c:240,f:55}},wdays:[2,5],wtime:2,mi:{...MI_DEFAULT},combos:[],v:7};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 // Upgrades for data saved by earlier versions
 if(!(S.v>=2)){for(const f of S.foods)for(const[k]of MI)if(f[k]==null)f[k]=0;S.mi=S.profile&&!S.profile.skipped?calcMicros(S.profile):{...MI_DEFAULT};S.v=2}
@@ -319,6 +319,11 @@ if(!(S.v>=6)){
   const old={m21:[8,20,10],m22:[8,21,6]};
   S.foods=S.foods.map(f=>{const o=old[f.id];return o&&f.p===o[0]&&f.c===o[1]&&f.f===o[2]?{...START_FOODS.find(x=>x.id===f.id)}:f});
   S.v=6;
+}
+// v7: mozzarella is the whole ball. Replace the old half-ball default, keep anything the person edited.
+if(!(S.v>=7)){
+  S.foods=S.foods.map(f=>f.id==='m3'&&/pół kulki/.test(f.s||'')&&f.p===11&&f.f===11?{...START_FOODS.find(x=>x.id==='m3')}:f);
+  S.v=7;
 }
 save();
 
