@@ -158,6 +158,8 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 button.nm.rb{background:none;border:0;padding:6px 0;min-height:44px;text-align:left;border-radius:10px;font-size:16px;color:var(--ink)}
 button.nm.rb .ed{color:var(--pur);font-size:14px;font-weight:700;margin-left:6px}
 .lnk{background:none;color:var(--pur);min-height:44px;padding:0 4px;text-decoration:underline;text-underline-offset:3px}
+a.pri-btn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:999px;text-decoration:none;font-weight:600}
+textarea.code{font-size:13px;min-height:90px;word-break:break-all}
 h4.grp{font-size:15px;font-weight:800;margin:14px 0 2px;color:var(--mut)}
 select{appearance:auto}
 .conn{display:flex;align-items:center;gap:8px;color:var(--mut);font-weight:600}
@@ -179,7 +181,7 @@ select{appearance:auto}
   <section id="v-foods" hidden>
     <div class="card"><h1 style="font-size:32px">Moje jedzenie</h1>
       <p class="note">Podpowiadane są tylko owoce, warzywa, nabiał, dodatki i suplementy, czyli rzeczy, które łatwo dorzucić do tego, co już jesz. Posiłki i słodycze nie są podpowiadane.</p>
-      <button class="pri-btn" id="newfood">Dodaj produkt</button></div>
+      <button class="pri-btn" id="newfood">Dodaj produkt</button><button class="soft" id="sendall" style="width:100%;margin-top:8px" hidden>Przenieś wszystko do aplikacji Makro</button></div>
     <div id="flist"></div>
   </section>
   <section id="v-set" hidden></section>
@@ -390,8 +392,9 @@ function renderSet(){
    '<div class="grid2" style="margin:10px 0"><button class="soft" id="exp">Pobierz kopię</button><label for="imp" class="ghost" style="display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:999px;border:2px solid var(--line);background:#fff;font-weight:600;cursor:pointer;margin:0">Wczytaj kopię</label><input id="imp" type="file" accept="application/json,.json" hidden></div>'+
    '<button class="ghost" id="reset" style="width:100%">Wyczyść wszystkie dane</button></div>';
 }
+function pasteCard(){return inApp?'<div class="card"><h2 style="font-size:22px">Wklej z claude.ai</h2><p class="small">Jeśli przycisk „Wyślij do aplikacji Makro” na claude.ai nie otworzył aplikacji, wklej tu skopiowany kod.</p><textarea class="code" id="pa-in" placeholder="MAKRO:…"></textarea><button class="soft" id="pa-go" style="width:100%;margin-top:8px">Wczytaj</button></div>':''}
 function keyCard(){const k=apiKey();
-  return '<div class="card"><h2 style="font-size:22px">Zdjęcia i opisy</h2><p class="small">Na claude.ai szacowanie działa samo. W zainstalowanej aplikacji potrzebuje Twojego klucza API Claude (platform.claude.com, płatne za użycie, ok. kilku groszy za jeden posiłek). Klucz zostaje tylko na tym urządzeniu i jest wysyłany wyłącznie do Anthropic razem z opisem albo zdjęciem. Nie trafia do kopii zapasowej.</p>'+
+  return pasteCard()+'<div class="card"><h2 style="font-size:22px">Zdjęcia i opisy</h2><p class="small">Za darmo: opisz posiłek w wersji na claude.ai i stuknij „Wyślij do aplikacji Makro”. Opcjonalnie, za dopłatą: własny klucz API Claude (platform.claude.com, płatne za użycie, kilka groszy za posiłek) i szacowanie działa też tutaj. Klucz zostaje tylko na tym urządzeniu i jest wysyłany wyłącznie do Anthropic razem z opisem albo zdjęciem. Nie trafia do kopii zapasowej.</p>'+
   (k?'<p class="small"><b>Klucz zapisany</b> (…'+esc(k.slice(-4))+').</p><button class="ghost" id="key-del" style="width:100%">Usuń klucz</button>':'<label for="key-in">Klucz API</label><input id="key-in" type="password" autocomplete="off" placeholder="sk-ant-…"><button class="soft" id="key-save" style="width:100%;margin-top:10px">Zapisz klucz</button>')+'</div>'}
 function render(){renderHead();if(view==='today')renderMeals();if(view==='foods')renderFoods();if(view==='set')renderSet()}
 
@@ -409,7 +412,7 @@ function addItems(i,list){
 
 // ---------- okna ----------
 const dlg=$('dlg');
-function openDlg(title,html){$('dt').textContent=title;$('dbody').innerHTML=html;dlg.showModal()}
+function openDlg(title,html){$('dt').textContent=title;$('dbody').innerHTML=html;if(!dlg.open)dlg.showModal()}
 $('dclose').onclick=()=>dlg.close();
 
 let logMeal=0,qty={},fcat='all';
@@ -485,9 +488,9 @@ async function openAI(i){
   if(apiKey())canImg=true;
   else if(!sample){
     openDlg('Zdjęcie lub opis','<p class="conn"><span class="spin"></span>Łączę się z Claude…</p>');
-    await getSample(8000);
+    if(!inApp)await getSample(8000);
     if(!dlg.open)return;
-    if(!sample){$('dbody').innerHTML='<p class="note">Nie udało się połączyć z Claude. Zdjęcia i opisy działają na claude.ai albo tutaj z własnym kluczem API, który wpiszesz w zakładce Cele. Na razie możesz wybrać z listy albo wpisać gramy.</p>';return}
+    if(!sample){$('dbody').innerHTML=inApp?'<p class="note">Tutaj szacowanie wymaga płatnego klucza API. Za darmo: otwórz wersję na claude.ai, opisz posiłek tam i stuknij „Wyślij do aplikacji Makro”. Posiłek i nowe produkty pojawią się tutaj.</p><a class="pri-btn" href="https://claude.ai/artifact/NmMPNJ3CnJGDhrM6EVRbSy" target="_blank" rel="noopener" style="margin-top:12px">Otwórz claude.ai</a>':'<p class="note">Nie udało się połączyć z Claude. Spróbuj odświeżyć stronę. Na razie możesz wybrać z listy albo wpisać gramy.</p>';return}
   }
   openDlg(MEALS[i]+': co było na talerzu?',
    '<label for="ai-t">Opisz, jak w SMS-ie do znajomych</label><textarea id="ai-t" placeholder="np. dwa jajka sadzone, kromka chleba z masłem, kawa z mlekiem, albo kebab w bułce, duży"></textarea>'+
@@ -525,6 +528,37 @@ function drawAI(note){
    '<button class="pri-btn" id="ai-add" style="margin-top:10px">Dodaj do '+MEALS_GEN[aiMeal]+'</button>';
 }
 
+// ---------- przenoszenie z claude.ai do zainstalowanej aplikacji ----------
+const APP_URL='https://thebluestjay-official.github.io/macro-counter/';
+const inApp=/\.github\.io$/.test(location.hostname);
+const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const dec=t=>JSON.parse(decodeURIComponent(escape(atob(String(t).trim().replace(/^MAKRO:/,'').replace(/-/g,'+').replace(/_/g,'/')))));
+const slim=x=>{const o={n:x.n,s:x.s||'',cat:x.cat||'dodatki',q:x.q||1};for(const k of KEYS)o[k]=+x[k]||0;return o};
+function openSend(payload,lead){
+  const code=enc(payload);
+  openDlg('Wyślij do aplikacji Makro',(lead?'<p class="small">'+lead+'</p>':'')+
+   '<a class="pri-btn" href="'+APP_URL+'#m='+code+'" target="_blank" rel="noopener">Wyślij do aplikacji Makro</a>'+
+   '<p class="small mut" style="margin-top:12px">Jeśli aplikacja się nie otworzy, skopiuj kod i wklej go w aplikacji: Cele → Wklej z claude.ai.</p>'+
+   '<textarea class="code" id="tx-code" readonly>MAKRO:'+code+'</textarea><button class="soft" id="tx-copy" style="width:100%;margin-top:8px">Kopiuj kod</button>');
+  $('tx-copy').onclick=async()=>{const t=$('tx-code');try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();try{document.execCommand('copy')}catch(e2){}}toast('Skopiowano kod.')};
+}
+function openImport(d){
+  const have=new Set(S.foods.map(f=>f.n.toLowerCase())),haveZ=new Set(S.combos.map(z=>z.n.toLowerCase()));
+  const nf=(d.f||[]).filter(x=>x&&x.n&&!have.has(String(x.n).toLowerCase())),nz=(d.z||[]).filter(z=>z&&z.n&&Array.isArray(z.items)&&!haveZ.has(String(z.n).toLowerCase()));
+  const lg=d.log&&Array.isArray(d.log.items)&&d.log.items.length?d.log:null,mi=lg?Math.max(0,Math.min(2,+lg.i||0)):0;
+  if(!nf.length&&!nz.length&&!lg){toast('Wszystko z tego kodu już masz.');return}
+  openDlg('Z claude.ai',(lg?'<h3 class="lbl" style="margin-top:0">Dodać do '+MEALS_GEN[mi]+(lg.d&&lg.d!==ymd(new Date())?' ('+esc(lg.d)+')':'')+'</h3><p class="small">'+esc(lg.items.map(x=>x.n).join(', '))+'</p>':'')+
+   (nf.length?'<h3 class="lbl">Nowe produkty do listy</h3><p class="small">'+esc(nf.map(x=>x.n).join(', '))+'</p>':'')+
+   (nz.length?'<h3 class="lbl">Nowe zapisane posiłki</h3><p class="small">'+esc(nz.map(z=>z.n).join(', '))+'</p>':'')+
+   '<button class="pri-btn" id="im-go" style="margin-top:12px">Dodaj</button>');
+  $('im-go').onclick=()=>{
+    nf.forEach((x,j)=>{const o=slim(x);delete o.q;o.id='u'+Date.now()+j;o.cat=CATN[o.cat]?o.cat:'dodatki';o.n=String(o.n).slice(0,60);o.s=String(o.s).slice(0,60);S.foods.push(o)});
+    nz.forEach((z,j)=>S.combos.push({id:'z'+Date.now()+j,n:String(z.n).slice(0,60),items:z.items.map(slim)}));
+    if(lg){const dt=/^\d{4}-\d{2}-\d{2}$/.test(lg.d||'')?new Date(lg.d+'T12:00:00'):new Date();dayOf(dt).meals[mi].push(...lg.items.map(x=>{const o=slim(x);delete o.s;delete o.cat;return o}))}
+    save();dlg.close();render();toast('Dodano z claude.ai.');
+  };
+}
+function readHash(){const m=location.hash.match(/^#m=(.+)$/);if(!m)return;history.replaceState(null,'',location.pathname+location.search);try{openImport(dec(m[1]))}catch(e){toast('Nie udało się odczytać danych z claude.ai.')}}
 function openEntry(i,k){
   const m=day().meals[i],x=m[k],fd=S.foods.find(f=>f.n.toLowerCase()===x.n.toLowerCase());
   openDlg('Edytuj','<label for="en-n">Nazwa</label><input id="en-n" value="'+esc(x.n)+'">'+
@@ -577,7 +611,9 @@ $('dbody').addEventListener('click',e=>{
   if(b.id==='ai-add'){
     const l=aiItems.filter(x=>x.keep);
     if($('ai-rem').checked){const have=new Set(S.foods.map(f=>f.n.toLowerCase()));l.forEach((x,j)=>{if(have.has(x.n.toLowerCase()))return;const o={id:'u'+Date.now()+j,n:x.n,s:x.s,cat:x.cat};for(const k of KEYS)o[k]=x[k];S.foods.push(o);have.add(x.n.toLowerCase())})}
-    if(l.length)addItems(aiMeal,l);dlg.close();
+    if(l.length)addItems(aiMeal,l);
+    if(!inApp&&l.length)openSend({f:l.map(slim),log:{d:ymd(cur),i:aiMeal,items:l.map(slim)}},'Dodane tutaj. Jednym stuknięciem dodasz to samo w zainstalowanej aplikacji, razem z nowymi produktami.');
+    else dlg.close();
   }
 });
 $('dbody').addEventListener('change',e=>{
@@ -640,6 +676,8 @@ $('prev').onclick=()=>{cur.setDate(cur.getDate()-1);open=null;render()};
 $('next').onclick=()=>{cur.setDate(cur.getDate()+1);open=null;render()};
 $('dtype').onclick=e=>{const b=e.target.closest('button');if(!b)return;day().type=b.dataset.t;save();render()};
 $('newfood').onclick=()=>openFood(null);
+if(!inApp)$('sendall').hidden=false;
+$('sendall').onclick=()=>openSend({f:S.foods.map(slim),z:S.combos.map(z=>({n:z.n,items:z.items.map(slim)}))},'Wyśle do aplikacji Twoje produkty i zapisane posiłki. Te, które już tam są, zostaną pominięte.');
 document.querySelector('.wrap').addEventListener('click',e=>{
   const h=e.target.closest('h2[data-open]');if(h){const i=+h.dataset.open;open=open===i?-1:i;render();return}
   const b=e.target.closest('button');if(!b)return;
@@ -657,6 +695,7 @@ document.querySelector('.wrap').addEventListener('click',e=>{
   if(b.dataset.wd){const n=+b.dataset.wd;S.wdays=S.wdays.includes(n)?S.wdays.filter(x=>x!==n):[...S.wdays,n];if(S.profile&&!S.profile.skipped)S.tg=calcTargets(S.profile);save();render()}
   if(b.dataset.wt){S.wtime=+b.dataset.wt;save();render()}
   if(b.id==='redo'){ob.step=0;obRender()}
+  if(b.id==='pa-go'){try{openImport(dec($('pa-in').value))}catch(e){toast('Ten kod nie wygląda na kod z claude.ai.')}}
   if(b.id==='key-save'){const v=$('key-in').value.trim();if(!v){$('key-in').focus();return}try{localStorage.setItem(AKEY,v)}catch(e){}render();toast('Klucz zapisany na tym urządzeniu.')}
   if(b.id==='key-del'){try{localStorage.removeItem(AKEY)}catch(e){}render();toast('Klucz usunięty.')}
   if(b.id==='exp'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='makro-kopia-'+ymd(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();toast('Pobrano kopię.')}
@@ -667,7 +706,8 @@ document.querySelector('.wrap').addEventListener('change',e=>{
 
 render();
 if(!S.profile)obRender();
-if(!apiKey())getSample(15000);
+if(!apiKey()&&!inApp)getSample(15000);
+readHash();addEventListener('hashchange',readHash);
 if('serviceWorker' in navigator&&/\.github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
