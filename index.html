@@ -283,7 +283,7 @@ const START_FOODS=[
 ['m15','Fasola','pół puszki, 120 g','warzywa',8,20,0.6,7,1,2.5,50,0,0],['m16','Mrożone warzywa','szklanka po ugotowaniu, 150 g','warzywa',4,15,0.5,5,2,1.2,50,0,0],
 ['m17','Witamina D','1 tabletka, 1000 j.m.','suple',0,0,0,0,0,0,0,25,0],['m18','Omega-3 / tran','1 kapsułka','suple',0,0,1,0,0,0,0,0,300],
 ['m19','Owsianka na mleku','60 g płatków + 200 ml mleka','maly',14,46,8,6,0,2.5,270,0,0],['m20','Owsianka na wodzie','60 g płatków, odrobina mleka','maly',9,38,5,6,0,2.5,90,0,0],
-['m21','Kanapka z serem','kromka, masło, ser','maly',8,20,10,1.5,0,1,180,0.1,0],['m22','Kanapka z szynką','kromka, masło, szynka','maly',8,21,6,1.5,0,1.2,30,0.1,0],
+['m21','Kanapka z serem','1 kromka, masło, 2 plastry sera','maly',14.5,25,19,1.2,0,1.2,305,0.2,0],['m22','Kanapka z szynką','1 kromka, masło, 2 plastry szynki','maly',11.5,26,7,1.2,0,1.4,20,0.2,0],
 ['m23','Chleb na zakwasie','kromka 50 g','maly',4.5,25,0.7,1.2,0,1,15,0,0],['m24','Paluszki rybne','4 sztuki','obiad',14,20,10,1,0,0.8,20,0.5,150],
 ['m25','Ziemniaki','200 g gotowanych','obiad',4,36,0,3.5,0,0.6,10,0,0],['m26','Ryż','szklanka po ugotowaniu','obiad',4,45,0,0.6,0,1.9,16,0,0],['m27','Lasagne','porcja ok. 300 g','obiad',20,35,18,3,0.5,2.5,250,0.3,0],
 ['m28','Winogrona','10 sztuk, 50 g','owoce',0.4,9,0.1,0.5,0.6,0.2,5,0,0],['m29','Czekolada z orzechami','pół tabliczki, 50 g','slodycze',4,24,19,2,0,1.5,50,0,0],['m30','Piernik domowy','1 sztuka, 25 g','slodycze',1.2,18,2.5,0.5,0,0.5,10,0,0],
@@ -297,7 +297,7 @@ function calcMicros(pf){
 
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S)S={foods:START_FOODS.map(x=>({...x})),days:{},tg:{rest:{p:130,c:180,f:60},workout:{p:130,c:240,f:55}},wdays:[2,5],wtime:2,mi:{...MI_DEFAULT},combos:[],v:5};
+if(!S)S={foods:START_FOODS.map(x=>({...x})),days:{},tg:{rest:{p:130,c:180,f:60},workout:{p:130,c:240,f:55}},wdays:[2,5],wtime:2,mi:{...MI_DEFAULT},combos:[],v:6};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 // Upgrades for data saved by earlier versions
 if(!(S.v>=2)){for(const f of S.foods)for(const[k]of MI)if(f[k]==null)f[k]=0;S.mi=S.profile&&!S.profile.skipped?calcMicros(S.profile):{...MI_DEFAULT};S.v=2}
@@ -313,6 +313,12 @@ if(!(S.v>=5)){
   const like={m31:/nerkow/i,m32:/prażon/i};
   for(const x of START_FOODS.filter(f=>like[f.id]))if(!S.foods.some(f=>f.id===x.id||like[x.id].test(f.n)))S.foods.push({...x});
   S.v=5;
+}
+// v6: sandwiches are 2 slices of cheese/ham. Only replace ones the person has not edited.
+if(!(S.v>=6)){
+  const old={m21:[8,20,10],m22:[8,21,6]};
+  S.foods=S.foods.map(f=>{const o=old[f.id];return o&&f.p===o[0]&&f.c===o[1]&&f.f===o[2]?{...START_FOODS.find(x=>x.id===f.id)}:f});
+  S.v=6;
 }
 save();
 
