@@ -415,6 +415,8 @@ function renderHead(){
   $('sugg').innerHTML=sg.length?'<h3 class="lbl">Dodaj do '+MEALS_GEN[mi]+'</h3><div class="chips">'+sg.map(x=>'<button class="chip sg" data-sug="'+mi+','+esc(x.id)+'"><span class="sn">+ '+esc(x.n)+' <small>'+esc(x.s)+'</small></span><span class="tags">'+whyTags(x,mi).join('')+'</span></button>').join('')+'</div>':'';
   for(const t of $('sugg').querySelectorAll('.tags'))while(t.children.length>1&&t.scrollWidth>t.clientWidth+1)t.lastElementChild.remove();
 }
+const mealKey=items=>items.map(x=>x.n.toLowerCase().trim()+'|'+(+x.q||1)).sort().join(';');
+const savedAs=items=>{const k=mealKey(items);return S.combos.find(z=>mealKey(z.items)===k)};
 function renderMeals(){
   const d=day(),nm=nowMeal();
   if(open===null)open=nm<0?0:nm;
@@ -427,7 +429,7 @@ function renderMeals(){
       (isOpen?'':'<div class="mini sm">'+MK.map(([m,n])=>'<div>'+n+' <b>'+r(pr.e[m])+'/'+r(pr.t[m])+'</b><div class="t"><i style="width:'+Math.min(100,pr.t[m]?pr.e[m]/pr.t[m]*100:0)+'%;background:'+COL[m]+'"></i></div></div>').join('')+'</div>')+
       '<div class="body"><div class="mini">'+MK.map(([m,n])=>'<div>'+n+'<strong>'+r(pr.e[m])+' / '+r(pr.t[m])+' g</strong><div class="t"><i style="width:'+Math.min(100,pr.t[m]?pr.e[m]/pr.t[m]*100:0)+'%;background:'+COL[m]+'"></i></div></div>').join('')+'</div>'+
       '<div class="focus">'+pr.msg+(pr.why?'<small>'+pr.why+'</small>':'')+'</div>'+
-      (items.length?'<ul style="margin-top:12px">'+items.map((x,k)=>'<li class="row"><button class="nm rb" data-ed="'+i+','+k+'">'+esc(x.n)+(x.q!==1?' ×'+fmt(x.q,1):'')+'<small>'+macroLine({p:x.p*x.q,c:x.c*x.q,f:x.f*x.q})+'</small></button><button class="x" data-del="'+i+','+k+'" aria-label="Usuń '+esc(x.n)+'">✕</button></li>').join('')+'</ul><button class="lnk" data-savec="'+i+'">Zapisz ten posiłek na później</button>':'')+
+      (items.length?'<ul style="margin-top:12px">'+items.map((x,k)=>'<li class="row"><button class="nm rb" data-ed="'+i+','+k+'">'+esc(x.n)+(x.q!==1?' ×'+fmt(x.q,1):'')+'<small>'+macroLine({p:x.p*x.q,c:x.c*x.q,f:x.f*x.q})+'</small></button><button class="x" data-del="'+i+','+k+'" aria-label="Usuń '+esc(x.n)+'">✕</button></li>').join('')+'</ul>'+((z=>z?'<p class="small mut" style="margin:6px 0 0">Zapisany jako: '+esc(z.n)+'</p>':'<button class="lnk" data-savec="'+i+'">Zapisz ten posiłek na później</button>')(savedAs(items))):'')+
       '<div class="acts"><button class="pri-btn" data-log="'+i+'">Dodaj</button><button class="soft" data-ai="'+i+'">Opisz</button>'+
       (yItems.length&&!items.length?'<button class="ghost wide" data-rep="'+i+'">To samo co wczoraj</button>':'<button class="ghost wide" data-quick="'+i+'">Wpisz gramy</button>')+'</div></div></div>';
   }).join('');
@@ -635,7 +637,8 @@ function openEntry(i,k){
   $('en-del').onclick=()=>{m.splice(k,1);save();dlg.close();render();toast('Usunięto: '+x.n,()=>{m.splice(k,0,x);save()})};
 }
 function openSaveCombo(i){
-  const items=day().meals[i];
+  const items=day().meals[i],dup=savedAs(items);
+  if(dup){toast('Już zapisany jako: '+dup.n);return}
   openDlg('Zapisz posiłek','<p class="small">'+esc(items.map(x=>x.n+(x.q!==1?' ×'+fmt(x.q,1):'')).join(', '))+'</p><label for="zc-n">Nazwa</label><input id="zc-n" value="'+esc(MEALS[i]+': '+items[0].n+(items.length>1?' i inne':''))+'"><button class="pri-btn" id="zc-go" style="margin-top:16px">Zapisz</button>');
   $('zc-go').onclick=()=>{const n=$('zc-n').value.trim();if(!n){$('zc-n').focus();return}S.combos.push({id:'z'+Date.now(),n,items:items.map(x=>({...x}))});save();dlg.close();render();toast('Zapisano posiłek: '+n+'. Znajdziesz go w „Dodaj”.')};
 }
