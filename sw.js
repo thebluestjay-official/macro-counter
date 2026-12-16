@@ -1,5 +1,5 @@
 // Offline support. The page itself is fetched fresh when online (so updates arrive), and from cache when offline.
-const C = 'makro-v2';
+const C = 'makro-v3';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
@@ -12,7 +12,7 @@ self.addEventListener('fetch', e => {
   const isFont = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
   if (url.origin !== location.origin && !isFont) return;
   if (req.mode === 'navigate' || url.pathname.endsWith('.html')) {
-    e.respondWith(fetch(req).then(r => { const cp = r.clone(); caches.open(C).then(c => c.put(req, cp)); return r; })
+    e.respondWith(fetch(req, { cache: 'no-cache' }).then(r => { const cp = r.clone(); caches.open(C).then(c => c.put(req, cp)); return r; })
       .catch(() => caches.match(req).then(r => r || caches.match('index.html'))));
     return;
   }
