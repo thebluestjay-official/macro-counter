@@ -417,7 +417,8 @@ function mealTarget(i){
   for(const[m]of MK){
     let before=0;for(let j=0;j<i;j++)before+=sum(d.meals[j])[m];
     const left=Math.max(0,T[m]-before);let w=0;for(let j=i;j<3;j++)w+=sh[m][j];
-    o[m]=left*sh[m][i]/w;
+    const all=sh[m].reduce((a,b)=>a+b,0),plan=T[m]*sh[m][i]/all;
+    o[m]=Math.min(plan,left*sh[m][i]/w);
   }
   return o;
 }
