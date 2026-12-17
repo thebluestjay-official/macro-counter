@@ -289,9 +289,9 @@ const exOf=id=>{const o={uf:0};for(const[h]of HID)o[h]=0;return Object.assign(o,
 const CATS=[['owoce','Owoce',1],['warzywa','Warzywa',1],['nabial','Nabiał i białko',1],['dodatki','Dodatki',1],['maly','Małe posiłki',0],['obiad','Obiady',0],['slodycze','Słodycze',0],['suple','Suplementy',1]];
 // Which meals a food fits: maly = breakfast and supper, obiad = the main meal, oba = any
 const CATPORA={owoce:'maly',warzywa:'obiad',nabial:'oba',dodatki:'oba',maly:'maly',obiad:'obiad',slodycze:'maly',suple:'maly'};
-const IDPORA={m50:'maly',m0:'maly',m1:'maly',m2:'maly',m7:'maly',m8:'maly',m9:'maly',m31:'maly'};
+const IDPORA={m54:'maly',m50:'maly',m0:'maly',m1:'maly',m2:'maly',m7:'maly',m8:'maly',m9:'maly',m31:'maly'};
 // Sweet or savoury: no mozzarella in porridge, no raisins on a ham sandwich
-const SMAK={m0:'wy',m3:'wy',m4:'wy',m5:'wy',m6:'wy',m21:'wy',m22:'wy',m23:'wy',m48:'wy',m49:'wy',m19:'sl',m20:'sl',m8:'sl',m9:'sl',m32:'sl',m50:'sl',m29:'sl',m30:'sl'};
+const SMAK={m51:'wy',m52:'wy',m53:'wy',m54:'sl',m0:'wy',m3:'wy',m4:'wy',m5:'wy',m6:'wy',m21:'wy',m22:'wy',m23:'wy',m48:'wy',m49:'wy',m19:'sl',m20:'sl',m8:'sl',m9:'sl',m32:'sl',m50:'sl',m29:'sl',m30:'sl'};
 const smakOf=f=>f.smak||SMAK[f.id]||(f.cat==='owoce'||f.cat==='slodycze'?'sl':'');
 function mealFlavor(i){
   const items=day().meals[i].map(it=>S.foods.find(f=>f.n===it.n)||it);
@@ -343,14 +343,19 @@ const NEW_FOODS=[
   {id:'m40',n:'Żurek (Kwant)',s:'300 ml',cat:'obiad',p:12,c:18,f:18,fi:1.5,fe:1.5,ca:60,mg:30,vd:0.8,k:400},
   {id:'m41',n:'Gołąbki w sosie pomidorowym (Kwant)',s:'2 sztuki',cat:'obiad',p:30,c:40,f:22,fi:7,fe:4,ca:120,mg:80,k:1200,vc:50,vk:100},
   {id:'m42',n:'Devolay z ziemniakami i surówką (Kwant)',s:'z masłem, surówka z białej kapusty',cat:'obiad',p:46,c:66,f:40,fi:8,fe:3,ca:90,mg:100,k:1500,vc:50,vk:80},
-  {id:'m43',n:'Lunch standard (Miyama Sushi)',s:'miso, 2 nigiri wege, California roll, hosomaki wege',cat:'obiad',p:19,c:107,f:15,fi:5,fe:2.5,ca:100,mg:60,k:500,vk:15},
+  {id:'m43',n:'Lunch standard (Miyama Sushi)',s:'miso, 2 nigiri wege, California roll z łososiem, hosomaki wege',cat:'obiad',p:23,c:99,f:20,fi:5,fe:2.5,ca:110,mg:60,vd:2.5,om:600,k:550,vk:15,uf:10},
   {id:'m44',n:'Pizza Texas, prostokątna (Ekspress Pizza)',s:'1 kawałek, ok. 120 g',cat:'obiad',p:11,c:30,f:12,fi:1.8,fe:1,ca:150,mg:25,k:200},
   {id:'m45',n:'Burrito Mex Maxi, wieprzowina (Poco Loco)',s:'450 g, salsa średnia',cat:'obiad',p:46,c:84,f:33,fi:8,fe:4,ca:250,mg:100,k:900,vc:15},
   {id:'m46',n:'Megapocket (KFC)',s:'1 sztuka, ok. 290 g',cat:'obiad',p:30,c:63,f:38,fi:3,fe:2.5,ca:100,mg:50,k:500},
   {id:'m47',n:'Wrap tajski z kurczakiem (Salad Story)',s:'standard, 320 g',cat:'obiad',p:20,c:74,f:16,fi:5,fe:2.5,ca:80,mg:70,k:600,vc:20,vk:30,uf:12},
   {id:'m48',n:'Kanapka z mozzarellą i pesto',s:'1 kromka, pół kulki mozzarelli, łyżka pesto',cat:'maly',p:15.6,c:28.3,f:17.2,fi:1.7,fe:1.3,ca:215,mg:35,vk:10,uf:6},
   {id:'m49',n:'Kanapka z serkiem wiejskim',s:'1 kromka, pół kubka serka (100 g)',cat:'maly',p:15.5,c:27,f:5.7,fi:1.2,fe:1.1,ca:90,mg:23,k:100},
-  {id:'m50',n:'Nasiona chia',s:'1 łyżka, 12 g',cat:'dodatki',p:2,c:0.9,f:3.7,fi:4.1,fe:0.9,ca:75,mg:40,uf:3}
+  {id:'m50',n:'Nasiona chia',s:'1 łyżka, 12 g',cat:'dodatki',p:2,c:0.9,f:3.7,fi:4.1,fe:0.9,ca:75,mg:40,uf:3},
+  {id:'m51',n:'Tuńczyk w oliwie',s:'puszka, ok. 120 g po odsączeniu',cat:'nabial',p:30,c:0,f:11,fe:1.6,ca:15,mg:35,vd:2.4,om:200,k:250,uf:8},
+  {id:'m52',n:'Jajko na twardo',s:'1 sztuka',cat:'nabial',p:6.5,c:0.4,f:5.5,fe:1,ca:28,mg:6,vd:1.1,om:25,k:70},
+  {id:'m53',n:'Gzik',s:'twaróg, rzodkiewka, szczypiorek, ok. 150 g',cat:'maly',p:23,c:6,f:8,fi:0.5,fe:0.3,ca:120,mg:15,k:250,vc:8},
+  {id:'m54',n:'Dżem porzeczkowy 100% owoców',s:'1 łyżka, 20 g',cat:'dodatki',p:0.1,c:9,f:0,fi:0.6,mg:2,vc:5,k:40},
+  {id:'m55',n:'Makaron bolognese',s:'450 g',cat:'obiad',p:32,c:80,f:22,fi:6,fe:4,ca:80,mg:70,k:900,vc:15}
 ].map(x=>{const o={p:0,c:0,f:0,fi:0,fe:0,ca:0,vd:0,om:0,mg:0,uf:0};for(const[h]of HID)o[h]=0;return Object.assign(o,x)});
 for(const f of START_FOODS)if(LABEL_FIX[f.id])Object.assign(f,LABEL_FIX[f.id]);
 START_FOODS.push(...NEW_FOODS);
@@ -362,7 +367,7 @@ function calcMicros(pf){
 
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S)S={foods:START_FOODS.map(x=>({...x})),days:{},tg:{rest:{p:130,c:180,f:60},workout:{p:130,c:240,f:55}},wdays:[2,5],wtime:2,mi:{...MI_DEFAULT},combos:[],v:16};
+if(!S)S={foods:START_FOODS.map(x=>({...x})),days:{},tg:{rest:{p:130,c:180,f:60},workout:{p:130,c:240,f:55}},wdays:[2,5],wtime:2,mi:{...MI_DEFAULT},combos:[],v:17};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 // Upgrades for data saved by earlier versions
 if(!(S.v>=2)){for(const f of S.foods)for(const[k]of MI)if(f[k]==null)f[k]=0;S.mi=S.profile&&!S.profile.skipped?calcMicros(S.profile):{...MI_DEFAULT};S.v=2}
@@ -910,6 +915,11 @@ document.querySelector('.wrap').addEventListener('change',e=>{
   if(e.target.id==='imp'){const f=e.target.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);if(!d||!Array.isArray(d.foods)||!d.days)throw 0;if(!confirm('Zastąpić obecne dane tą kopią?'))return;localStorage.setItem(KEY,JSON.stringify(d));location.reload()}).catch(()=>toast('To nie wygląda na kopię z tej aplikacji.'));return}const mi=e.target.dataset.mi;if(mi){S.mi[mi]=Math.max(0,+e.target.value||0);save();renderHead();return}const tm=e.target.dataset.tgmin;if(tm){S.tgMin[tm]=Math.max(0,+e.target.value||0);save();renderHead();return}
   const t=e.target.dataset.tg;if(!t)return;const[k,m]=t.split(',');S.tg[k][m]=Math.max(0,+e.target.value||0);save();renderHead()});
 
+if(!(S.v>=17)){
+  const ids=new Set(S.foods.map(f=>f.id)),names=new Set(S.foods.map(f=>f.n.toLowerCase()));
+  for(const x of NEW_FOODS)if(['m51','m52','m53','m54','m55'].includes(x.id)&&!ids.has(x.id)&&!names.has(x.n.toLowerCase()))S.foods.push({...x});
+  const su=S.foods.find(f=>f.id==='m43'&&f.p===19);if(su)Object.assign(su,NEW_FOODS.find(x=>x.id==='m43'));
+}
 if(!(S.v>=16)){const b=S.foods.find(f=>f.id==='m48'&&f.p===26);if(b)Object.assign(b,NEW_FOODS.find(x=>x.id==='m48'))}
 if(!(S.v>=15)){const ids=new Set(S.foods.map(f=>f.id)),names=new Set(S.foods.map(f=>f.n.toLowerCase()));for(const x of NEW_FOODS)if(['m48','m49','m50'].includes(x.id)&&!ids.has(x.id)&&!names.has(x.n.toLowerCase()))S.foods.push({...x})}
 if(!(S.v>=14)){const b=S.foods.find(f=>f.id==='m47'&&f.p===29);if(b)Object.assign(b,NEW_FOODS.find(x=>x.id==='m47'))}
@@ -935,7 +945,7 @@ if(!(S.v>=8)){
   if(pf&&!pf.skipped&&pf.kg&&S.tg.rest.p===r5(pf.kg*[2.0,1.6,1.8][pf.goal]))S.tg=calcTargets(pf);
   S.v=8;
 }
-if(S.v<16)S.v=16;
+if(S.v<17)S.v=17;
 if(!S.tgMin)S.tgMin=calcMin(S.profile,S.tg);
 save();
 render();
