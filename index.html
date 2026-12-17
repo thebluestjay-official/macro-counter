@@ -231,6 +231,10 @@ li.row.on{flex-wrap:wrap;row-gap:0}
 .sgh{display:flex;align-items:center;justify-content:space-between}
 .sgr{width:28px;height:28px;min-height:0;padding:0;border-radius:50%;border:0;background:transparent;color:var(--pur,#6a35d9);font-size:18px;line-height:1;cursor:pointer}
 .tag.t-h{background:#eef2ea;color:#4d6b3c}
+.sortseg{margin:8px 0 4px}
+.lsum{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px;white-space:nowrap}.lsum b{font-weight:700}
+.addw{display:flex;gap:6px;overflow-x:auto;align-items:center;margin-bottom:8px;scrollbar-width:none}.addw .mut{font-size:13px;flex:none}
+.chip.addt{flex:none;white-space:nowrap;min-height:34px;padding:4px 10px;font-size:13px;display:flex;gap:6px;align-items:center}
 </style>
 </head>
 <body>
@@ -285,7 +289,7 @@ const exOf=id=>{const o={uf:0};for(const[h]of HID)o[h]=0;return Object.assign(o,
 const CATS=[['owoce','Owoce',1],['warzywa','Warzywa',1],['nabial','Nabiał i białko',1],['dodatki','Dodatki',1],['maly','Małe posiłki',0],['obiad','Obiady',0],['slodycze','Słodycze',0],['suple','Suplementy',1]];
 // Which meals a food fits: maly = breakfast and supper, obiad = the main meal, oba = any
 const CATPORA={owoce:'maly',warzywa:'obiad',nabial:'oba',dodatki:'oba',maly:'maly',obiad:'obiad',slodycze:'maly',suple:'maly'};
-const IDPORA={m0:'maly',m1:'maly',m2:'maly',m7:'maly',m8:'maly',m9:'maly',m31:'maly'};
+const IDPORA={m50:'maly',m0:'maly',m1:'maly',m2:'maly',m7:'maly',m8:'maly',m9:'maly',m31:'maly'};
 const poraOf=f=>f.pora||IDPORA[f.id]||CATPORA[f.cat]||'oba';
 const fits=(f,i)=>{const p=poraOf(f);return p==='oba'||(p==='obiad')===(i===1)};
 const CATN=Object.fromEntries(CATS.map(c=>[c[0],c[1]])),SUGG=new Set(CATS.filter(c=>c[2]).map(c=>c[0]));
@@ -335,7 +339,10 @@ const NEW_FOODS=[
   {id:'m44',n:'Pizza Texas, prostokątna (Ekspress Pizza)',s:'1 kawałek, ok. 120 g',cat:'obiad',p:11,c:30,f:12,fi:1.8,fe:1,ca:150,mg:25,k:200},
   {id:'m45',n:'Burrito Mex Maxi, wieprzowina (Poco Loco)',s:'450 g, salsa średnia',cat:'obiad',p:46,c:84,f:33,fi:8,fe:4,ca:250,mg:100,k:900,vc:15},
   {id:'m46',n:'Megapocket (KFC)',s:'1 sztuka, ok. 290 g',cat:'obiad',p:30,c:63,f:38,fi:3,fe:2.5,ca:100,mg:50,k:500},
-  {id:'m47',n:'Wrap tajski z kurczakiem (Salad Story)',s:'standard, 320 g',cat:'obiad',p:20,c:74,f:16,fi:5,fe:2.5,ca:80,mg:70,k:600,vc:20,vk:30,uf:12}
+  {id:'m47',n:'Wrap tajski z kurczakiem (Salad Story)',s:'standard, 320 g',cat:'obiad',p:20,c:74,f:16,fi:5,fe:2.5,ca:80,mg:70,k:600,vc:20,vk:30,uf:12},
+  {id:'m48',n:'Kanapka z mozzarellą i pesto',s:'1 kromka, cała kulka mozzarelli, łyżka pesto',cat:'maly',p:26,c:29.5,f:27,fi:1.7,fe:1.4,ca:415,mg:50,vk:10,uf:6},
+  {id:'m49',n:'Kanapka z serkiem wiejskim',s:'1 kromka, pół kubka serka (100 g)',cat:'maly',p:15.5,c:27,f:5.7,fi:1.2,fe:1.1,ca:90,mg:23,k:100},
+  {id:'m50',n:'Nasiona chia',s:'1 łyżka, 12 g',cat:'dodatki',p:2,c:0.9,f:3.7,fi:4.1,fe:0.9,ca:75,mg:40,uf:3}
 ].map(x=>{const o={p:0,c:0,f:0,fi:0,fe:0,ca:0,vd:0,om:0,mg:0,uf:0};for(const[h]of HID)o[h]=0;return Object.assign(o,x)});
 for(const f of START_FOODS)if(LABEL_FIX[f.id])Object.assign(f,LABEL_FIX[f.id]);
 START_FOODS.push(...NEW_FOODS);
@@ -347,7 +354,7 @@ function calcMicros(pf){
 
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S)S={foods:START_FOODS.map(x=>({...x})),days:{},tg:{rest:{p:130,c:180,f:60},workout:{p:130,c:240,f:55}},wdays:[2,5],wtime:2,mi:{...MI_DEFAULT},combos:[],v:14};
+if(!S)S={foods:START_FOODS.map(x=>({...x})),days:{},tg:{rest:{p:130,c:180,f:60},workout:{p:130,c:240,f:55}},wdays:[2,5],wtime:2,mi:{...MI_DEFAULT},combos:[],v:15};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 // Upgrades for data saved by earlier versions
 if(!(S.v>=2)){for(const f of S.foods)for(const[k]of MI)if(f[k]==null)f[k]=0;S.mi=S.profile&&!S.profile.skipped?calcMicros(S.profile):{...MI_DEFAULT};S.v=2}
@@ -435,14 +442,14 @@ function priority(i){
 function dayGaps(){const e=sum(day().meals.flat()),g={};for(const[k]of MI)g[k]=Math.max(0,(S.mi[k]||0)-e[k]);return g}
 // Suggestions rotate through the best 9: a new set every hour, or on the refresh button
 let sgSkip=0;
-function suggest(i){
+function suggest(i,raw){
   const{gap,t,role}=priority(i);
   const wt={p:2.2,c:role?1.3:0.9,f:role?0.3:0.6};
   const dg=dayGaps();
   const sc=x=>{let s=0;for(const[m]of MK){const tm=t[m]||1;s+=wt[m]*Math.min(x[m],gap[m])/tm;s-=1.2*Math.max(0,x[m]-gap[m]-3)/tm}
     for(const[k]of MI){const T=S.mi[k]||1;s+=0.35*Math.min(+x[k]||0,dg[k])/T}return s};
   const pool=S.foods.filter(x=>SUGG.has(x.cat)&&fits(x,i)).map(x=>({x,s:sc(x)})).filter(o=>o.s>0.05).sort((a,b)=>b.s-a.s).slice(0,9).map(o=>o.x);
-  if(pool.length<=3)return pool;
+  if(raw||pool.length<=3)return pool;
   const st=((sgSkip+Math.floor(Date.now()/36e5))*3)%pool.length;
   return [0,1,2].map(k=>pool[(st+k)%pool.length]);
 }
@@ -531,7 +538,7 @@ function renderMeals(){
 }
 function renderFoods(){
   const cb=S.combos.slice().sort((a,b)=>a.n.localeCompare(b.n,'pl'));
-  $('flist').innerHTML='<div class="card"><h2 style="font-size:22px">Zapisane posiłki</h2>'+(cb.length?'<ul style="margin-top:8px">'+cb.map(z=>'<li class="row"><button class="nm rb" data-cedit="'+esc(z.id)+'">'+esc(z.n)+'<span class="ed">Edytuj</span><small>'+z.items.length+' prod. · '+macroLine(sum(z.items))+'</small></button></li>').join('')+'</ul>':'<p class="note">Otwórz posiłek na ekranie Dziś i stuknij „Zapisz ten posiłek na później”. Potem dodasz go jednym zaznaczeniem.</p>')+'</div>'+CATS.map(([k,h])=>{const g=S.foods.filter(x=>x.cat===k).sort((a,b)=>a.n.localeCompare(b.n,'pl'));
+  $('flist').innerHTML=sortSeg()+'<div class="card"><h2 style="font-size:22px">Zapisane posiłki</h2>'+(cb.length?'<ul style="margin-top:8px">'+cb.map(z=>'<li class="row"><button class="nm rb" data-cedit="'+esc(z.id)+'">'+esc(z.n)+'<span class="ed">Edytuj</span><small>'+z.items.length+' prod. · '+macroLine(sum(z.items))+'</small></button></li>').join('')+'</ul>':'<p class="note">Otwórz posiłek na ekranie Dziś i stuknij „Zapisz ten posiłek na później”. Potem dodasz go jednym zaznaczeniem.</p>')+'</div>'+CATS.map(([k,h])=>{const g=S.foods.filter(x=>x.cat===k).sort(bySort);
     return '<div class="card"><h2 style="font-size:22px">'+h+'</h2><ul style="margin-top:8px">'+g.map(x=>'<li class="row"><button class="nm rb" data-edit="'+esc(x.id)+'">'+esc(x.n)+'<span class="ed">Edytuj</span><small>'+esc(x.s)+' · '+macroLine(x)+'</small></button></li>').join('')+'</ul>'+(g.length?'':'<p class="note">Na razie pusto.</p>')+'</div>'}).join('');
 }
 function renderSet(){
@@ -579,27 +586,42 @@ const dlg=$('dlg');
 function openDlg(title,html){$('dt').textContent=title;$('dbody').innerHTML=html;if(!dlg.open)dlg.showModal()}
 $('dclose').onclick=()=>dlg.close();
 
-let logMeal=0,qty={},fcat='all',showAll=false;
+let logMeal=0,qty={},fcat='all',showAll=false,fsort='n';
+const byName=(a,b)=>a.n.localeCompare(b.n,'pl');
+const bySort=(a,b)=>fsort==='n'?byName(a,b):((+b[fsort]||0)-(+a[fsort]||0))||byName(a,b);
+const sortSeg=()=>'<div class="seg sortseg" role="group" aria-label="Sortuj">'+[['n','A–Z'],['p','Białko'],['c','Węgle']].map(([k,n])=>'<button data-fsort="'+k+'" aria-pressed="'+(fsort===k)+'">'+n+'</button>').join('')+'</div>';
 function counts(){const c={};Object.values(S.days).forEach(d=>d.meals.flat().forEach(x=>c[x.n]=(c[x.n]||0)+1));return c}
 function openLog(i){
   logMeal=i;qty={};fcat='all';showAll=false;
   openDlg('Dodaj do '+MEALS_GEN[i],'<input id="q" type="search" placeholder="Szukaj" autocomplete="off" aria-label="Szukaj w moim jedzeniu">'+
    '<div class="fcw"><button class="farr" id="fl" aria-label="Przewiń kategorie w lewo">‹</button><div class="fchips" id="fc">'+[['all','Wszystko']].concat(S.combos.length?[['zest','Zapisane posiłki']]:[],CATS.map(c=>[c[0],c[1]])).map(([k,n])=>'<button data-fc="'+k+'" aria-pressed="'+(k==='all')+'">'+n+'</button>').join('')+'</div><button class="farr" id="fr" aria-label="Przewiń kategorie w prawo">›</button></div>'+
-   '<div id="ll"></div><div class="done"><button class="pri-btn" id="ldone" disabled>Zaznacz produkty</button></div>');
+   sortSeg()+'<div id="ll"></div><div class="done"><div id="lsum"></div><button class="pri-btn" id="ldone" disabled>Zaznacz produkty</button></div>');
   drawLog();$('q').oninput=drawLog;
   const fc=$('fc'),arr=()=>{$('fl').disabled=fc.scrollLeft<=2;$('fr').disabled=fc.scrollLeft+fc.clientWidth>=fc.scrollWidth-2};
   fc.addEventListener('scroll',arr);requestAnimationFrame(arr);
   fc.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){fc.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
   $('fl').onclick=()=>fc.scrollBy({left:-fc.clientWidth*0.7});$('fr').onclick=()=>fc.scrollBy({left:fc.clientWidth*0.7});
 }
-function drawDone(){const n=Object.keys(qty).length,b=$('ldone');b.disabled=!n;b.textContent=n?'Gotowe · dodaj '+n:'Zaznacz produkty'}
+// Ticked foods as meal items (saved meals expand into their parts)
+function tickedItems(){const l=[];for(const[id,q]of Object.entries(qty)){const z=S.combos.find(c=>c.id===id);if(z)z.items.forEach(y=>l.push({...y,q:(y.q||1)*q}));else{const f=S.foods.find(x=>x.id===id);if(f)l.push({...f,q})}}return l}
+// Run fn as if the ticked items were already in the meal, then put the meal back
+function asIfLogged(i,items,fn){const m=day().meals[i],n=m.length;m.push(...items);try{return fn()}finally{m.length=n}}
+function drawSum(){
+  const el=$('lsum');if(!el)return;const items=tickedItems();if(!items.length){el.innerHTML='';return}
+  const i=logMeal,ids=new Set(Object.keys(qty));
+  const r0=asIfLogged(i,items,()=>({t:mealTarget(i),e:sum(day().meals[i]),sg:suggest(i,true).filter(x=>!ids.has(x.id)).slice(0,3).map(x=>({x,tg:whyTags(x,i)[0]||''}))}));
+  el.innerHTML='<div class="lsum">'+MK.map(([m,n])=>'<span><b style="color:'+COL[m]+'">'+n+'</b> '+amtS(r0.e[m],mealMin(i,m),r0.t[m])+'</span>').join('')+'</div>'+
+    (r0.sg.length?'<div class="addw"><span class="mut">Dorzuć:</span>'+r0.sg.map(o=>'<button class="chip addt" data-addtick="'+esc(o.x.id)+'">+ '+esc(o.x.n)+' '+o.tg+'</button>').join('')+'</div>':'');
+}
+function drawDone(){drawSum();const n=Object.keys(qty).length,b=$('ldone');b.disabled=!n;b.textContent=n?'Gotowe · dodaj '+n:'Zaznacz produkty'}
 function rowHtml(x){const on=x.id in qty,id=esc(x.id);
   return '<li class="row'+(on?' on':'')+'"><input type="checkbox" class="ck" id="lk-'+id+'" data-tick="'+id+'"'+(on?' checked':'')+'><label for="lk-'+id+'" class="nm">'+esc(x.n)+'<small>'+(x.items?esc(x.items.map(y=>y.n).join(', '))+' · '+macroLine(sum(x.items)):esc(x.s)+' · '+macroLine(x))+'</small></label>'+
   (on?'<span class="qty"><span class="mut">Ile porcji</span><button class="x" data-qm="'+id+'" aria-label="Mniej: '+esc(x.n)+'">−</button><span class="qn">'+fmt(qty[x.id],1)+'×</span><button class="x" data-qp="'+id+'" aria-label="Więcej: '+esc(x.n)+'">+</button></span>':'')+'</li>'}
 function drawLog(){
   const q=($('q').value||'').toLowerCase(),cnt=counts();
   for(const b of $('fc').children)b.setAttribute('aria-pressed',b.dataset.fc===fcat);
-  let fs=S.foods.filter(x=>x.n.toLowerCase().includes(q)&&(fcat==='all'||x.cat===fcat)).sort((a,b)=>a.n.localeCompare(b.n,'pl'));
+  let fs=S.foods.filter(x=>x.n.toLowerCase().includes(q)&&(fcat==='all'||x.cat===fcat)).sort(bySort);
+  for(const b of document.querySelectorAll('#dlg [data-fsort]'))b.setAttribute('aria-pressed',b.dataset.fsort===fsort);
   const zs=S.combos.filter(z=>z.n.toLowerCase().includes(q)&&(fcat==='all'||fcat==='zest')).sort((a,b)=>a.n.localeCompare(b.n,'pl'));
   if(fcat==='zest')fs=[];
   let html=zs.length?'<h4 class="grp">Zapisane posiłki</h4><ul>'+zs.map(rowHtml).join('')+'</ul>':'';
@@ -772,6 +794,8 @@ function openFood(id){edScale=1;
 $('dbody').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.fc){fcat=b.dataset.fc;drawLog()}
+  if(b.dataset.fsort){fsort=b.dataset.fsort;renderFoods();if($('ll'))drawLog();return}
+  if(b.dataset.addtick){qty[b.dataset.addtick]=1;drawLog();return}
   if(b.id==='showall'){showAll=true;drawLog()}
   if(b.dataset.sc){const f=+b.dataset.sc;edScale*=f;for(const k of KEYS){const el=$('ff-'+k);if(el)el.value=Math.round((+el.value||0)*f*10)/10}toast('Przeliczono ×'+fmt(f,1)+'. Popraw opis porcji i stuknij Zapisz.')}
   if(b.dataset.enq){const el=$('en-q');el.value=Math.max(0.5,Math.round(((+String(el.value).replace(',','.')||1)+ +b.dataset.enq)*2)/2)}
@@ -859,6 +883,7 @@ document.querySelector('.wrap').addEventListener('click',e=>{
   if(b.dataset.del){const[i,k]=b.dataset.del.split(',').map(Number),m=day().meals[i],old=m[k];m.splice(k,1);save();render();toast('Usunięto: '+old.n,()=>{m.splice(k,0,old);save()})}
   if(b.id==='sgr'){sgSkip++;renderHead();return}
   if(b.dataset.sug){const[i,id]=b.dataset.sug.split(',');addItems(+i,[S.foods.find(f=>f.id===id)])}
+  if(b.dataset.fsort){fsort=b.dataset.fsort;renderFoods();return}
   if(b.dataset.edit)openFood(b.dataset.edit);
   if(b.dataset.ed){const[i,k]=b.dataset.ed.split(',').map(Number);openEntry(i,k)}
   if(b.dataset.savec)openSaveCombo(+b.dataset.savec);
@@ -876,6 +901,7 @@ document.querySelector('.wrap').addEventListener('change',e=>{
   if(e.target.id==='imp'){const f=e.target.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);if(!d||!Array.isArray(d.foods)||!d.days)throw 0;if(!confirm('Zastąpić obecne dane tą kopią?'))return;localStorage.setItem(KEY,JSON.stringify(d));location.reload()}).catch(()=>toast('To nie wygląda na kopię z tej aplikacji.'));return}const mi=e.target.dataset.mi;if(mi){S.mi[mi]=Math.max(0,+e.target.value||0);save();renderHead();return}const tm=e.target.dataset.tgmin;if(tm){S.tgMin[tm]=Math.max(0,+e.target.value||0);save();renderHead();return}
   const t=e.target.dataset.tg;if(!t)return;const[k,m]=t.split(',');S.tg[k][m]=Math.max(0,+e.target.value||0);save();renderHead()});
 
+if(!(S.v>=15)){const ids=new Set(S.foods.map(f=>f.id)),names=new Set(S.foods.map(f=>f.n.toLowerCase()));for(const x of NEW_FOODS)if(['m48','m49','m50'].includes(x.id)&&!ids.has(x.id)&&!names.has(x.n.toLowerCase()))S.foods.push({...x})}
 if(!(S.v>=14)){const b=S.foods.find(f=>f.id==='m47'&&f.p===29);if(b)Object.assign(b,NEW_FOODS.find(x=>x.id==='m47'))}
 if(!(S.v>=13)){for(const f of S.foods)f.n=f.n.replace(/s*(Lidl)s*/i,' ').trim()}
 if(!(S.v>=12)){const b=S.foods.find(f=>f.id==='m45'&&f.p===55);if(b){const nb=NEW_FOODS.find(x=>x.id==='m45');Object.assign(b,nb)}}
@@ -899,7 +925,7 @@ if(!(S.v>=8)){
   if(pf&&!pf.skipped&&pf.kg&&S.tg.rest.p===r5(pf.kg*[2.0,1.6,1.8][pf.goal]))S.tg=calcTargets(pf);
   S.v=8;
 }
-if(S.v<14)S.v=14;
+if(S.v<15)S.v=15;
 if(!S.tgMin)S.tgMin=calcMin(S.profile,S.tg);
 save();
 render();
