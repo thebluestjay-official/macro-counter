@@ -467,7 +467,7 @@ function lowExtras(){
 // Track with a darker part up to the minimum and a lighter part up to the target; the fill is what was eaten
 // Full colour up to the minimum, lighter colour past it; grey marker shows the minimum until it is reached
 function trk(cls,e,mn,t,m){const mp=t?Math.min(100,mn/t*100):0,w=t?Math.min(100,e/t*100):0;
-  return '<div class="'+cls+' trk">'+(w>mp?'<i style="width:'+w+'%;background:var(--'+m+'l)"></i><i style="width:'+mp+'%;background:'+COL[m]+'"></i>':'<i style="width:'+w+'%;background:'+COL[m]+'"></i><b style="left:'+mp+'%"></b>')+'</div>'}
+  return '<div class="'+cls+' trk">'+(w>mp&&cls==='t'?'<i style="width:'+w+'%;background:'+COL[m]+'"></i>':w>mp?'<i style="width:'+w+'%;background:var(--'+m+'l)"></i><i style="width:'+mp+'%;background:'+COL[m]+'"></i>':'<i style="width:'+w+'%;background:'+COL[m]+'"></i><b style="left:'+mp+'%"></b>')+'</div>'}
 const amt=(e,mn,t)=>e<mn-0.5?r(e)+' g / min '+r(mn)+' g':r(e)+' g / '+r(t)+' g';
 const amtS=(e,mn,t)=>e<mn-0.5?r(e)+' / min '+r(mn):r(e)+' / '+r(t);
 const dayMin=m=>Math.min(S.tgMin[m]||0,target()[m]);
