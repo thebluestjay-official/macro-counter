@@ -449,7 +449,9 @@ function suggest(i){
 // Up to 3 tags saying what a suggestion fills, most helpful first
 function whyTags(x,i){
   const{gap,t,role}=priority(i),dg=dayGaps(),out=[];
-  for(const[m,n,g]of MK){const v=+x[m]||0;if(m==='f')continue;if(v>=2&&gap[m]>=2)out.push({w:Math.min(v,gap[m])/(t[m]||1)*(m==='p'?2:1),txt:'+'+r(v)+' g '+g,c:m})}
+  for(const[m,n,g]of MK){const v=+x[m]||0;if(m==='f')continue;if(v>=(m==='c'?5:2)&&gap[m]>=2)out.push({w:Math.min(v,gap[m])/(t[m]||1)*(m==='p'?2:1),txt:'+'+r(v)+' g '+g,c:m})}
+  const fv=+x.f||0,fOver=gap.f<=0||sum(day().meals.flat()).f>=target().f;
+  if(fOver&&fv>=2)out.push({w:0,txt:'+'+r(fv)+' g tłuszczu',c:'f'});
   for(const[k,n,u,d,g,sh]of MI){const v=+x[k]||0;if(v>0&&dg[k]>0&&v/(S.mi[k]||1)>=0.08)out.push({w:Math.min(v,dg[k])/(S.mi[k]||1),txt:'+'+fmt(v,d)+(u==='porcje'?' ':' '+u+' ')+sh,c:'x'})}
   // Nothing it fills a gap with (e.g. pesto is mostly fat): show what it does contain
   if(!out.length){
@@ -457,8 +459,8 @@ function whyTags(x,i){
     const uf=+x.uf||0;if(uf>=3&&uf>=0.6*(+x.f||0))out.push({w:uf/20,txt:'dobre tłuszcze',c:'h'});
   }
   if(!out.length)for(const[m,n,g]of MK){const v=+x[m]||0;if(v>=2)out.push({w:v,txt:'+'+r(v)+' g '+g,c:m})}
-  const mac=o=>o.c==='p'||o.c==='c'||o.c==='f';
-  return out.sort((a,b)=>mac(b)-mac(a)||b.w-a.w).slice(0,3).map(o=>'<span class="tag t-'+o.c+'">'+esc(o.txt)+'</span>');
+  const rank=o=>o.c==='p'||o.c==='c'?2:o.c==='f'?1:0;
+  return out.sort((a,b)=>rank(b)-rank(a)||b.w-a.w).slice(0,3).map(o=>'<span class="tag t-'+o.c+'">'+esc(o.txt)+'</span>');
 }
 function lowExtras(){
   const e=sum(day().meals.flat()),nm=nowMeal(),frac=nm<0?1:[0.28,0.72,1][nm];
