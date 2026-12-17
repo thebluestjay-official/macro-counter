@@ -313,7 +313,7 @@ function mealFlavor(i){
   const set=new Set(use.map(smakOf));return set.size===1?[...set][0]:'';
 }
 // Food groups for the 7-day summary; a dish can be in several
-const GRP=[['ryba','Ryby'],['mieso','Mięso'],['jajka','Jajka'],['nabial','Nabiał'],['warzywa','Warzywa'],['owoce','Owoce'],['orzechy','Orzechy i nasiona'],['slodycze','Słodycze'],['wynos','Na wynos']];
+const GRP=[['ryba','Ryby'],['mieso','Mięso'],['jajka','Jajka'],['nabial','Nabiał'],['warzywa','Warzywa'],['owoce','Owoce'],['orzechy','Orzechy i nasiona'],['slodycze','Słodycze']];
 const GRP_ID={m0:'nabial',m1:'nabial',m2:'nabial',m3:'nabial',m4:'nabial',m5:'mieso',m6:'',m7:'orzechy',m8:'owoce',m9:'owoce',m10:'owoce',m11:'owoce',m12:'owoce',m13:'owoce',m14:'owoce',m15:'warzywa',m16:'warzywa',m17:'',m18:'',
   m19:'nabial',m20:'',m21:'nabial',m22:'mieso',m23:'',m24:'ryba',m25:'',m26:'',m27:'mieso nabial',m28:'owoce',m29:'slodycze orzechy',m30:'slodycze',m31:'orzechy',m32:'owoce',m33:'',
   m34:'mieso',m35:'mieso',m36:'mieso',m37:'',m38:'',m39:'mieso warzywa',m40:'mieso',m41:'mieso warzywa',m42:'mieso warzywa',m43:'ryba',m44:'mieso nabial',m45:'mieso warzywa',m46:'mieso',m47:'mieso warzywa',
@@ -326,7 +326,6 @@ function groupsOf(it){
   const byId=fd&&GRP_ID[fd.id];
   if(byId!=null)byId.split(' ').filter(Boolean).forEach(x=>g.add(x));
   else for(const[k,rx]of GRP_RX)if(rx.test(it.n))g.add(k);
-  if(/(.+)s*$/.test(it.n)&&(!fd||fd.cat==='obiad'))g.add('wynos');
   return g;
 }
 const poraOf=f=>f.pora||IDPORA[f.id]||CATPORA[f.cat]||'oba';
