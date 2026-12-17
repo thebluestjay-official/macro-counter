@@ -442,7 +442,8 @@ function calcTargets(pf){
 // ---------- widok ----------
 function renderHead(){
   const t=logNow();const diff=Math.round((cur-t)/864e5);
-  $('dlabel').textContent=diff===0?'Dziś':diff===-1?'Wczoraj':diff===1?'Jutro':cur.toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'short'});
+  const wd=cur.toLocaleDateString('pl-PL',{weekday:'long'});
+  $('dlabel').textContent=diff===0?'Dziś ('+wd+')':diff===-1?'Wczoraj ('+wd+')':diff===1?'Jutro ('+wd+')':cur.toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'short'});
   for(const b of $('dtype').children)b.setAttribute('aria-pressed',b.dataset.t===dtype());
   const T=target(),E=sum(day().meals.flat());
   $('mbars').innerHTML=MK.map(([m,n])=>'<div><div class="hd">'+n+'<span>'+amt(E[m],dayMin(m),T[m])+'</span></div>'+trk('tr',E[m],dayMin(m),T[m],m)+'</div>').join('');
