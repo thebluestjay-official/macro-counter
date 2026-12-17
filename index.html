@@ -332,7 +332,9 @@ const NEW_FOODS=[
   {id:'m41',n:'Gołąbki w sosie pomidorowym (Kwant)',s:'2 sztuki',cat:'obiad',p:30,c:40,f:22,fi:7,fe:4,ca:120,mg:80,k:1200,vc:50,vk:100},
   {id:'m42',n:'Devolay z ziemniakami i surówką (Kwant)',s:'z masłem, surówka z białej kapusty',cat:'obiad',p:46,c:66,f:40,fi:8,fe:3,ca:90,mg:100,k:1500,vc:50,vk:80},
   {id:'m43',n:'Lunch standard (Miyama Sushi)',s:'miso, 2 nigiri wege, California roll, hosomaki wege',cat:'obiad',p:19,c:107,f:15,fi:5,fe:2.5,ca:100,mg:60,k:500,vk:15},
-  {id:'m44',n:'Pizza Texas, prostokątna (Ekspress Pizza)',s:'1 kawałek, ok. 120 g',cat:'obiad',p:11,c:30,f:12,fi:1.8,fe:1,ca:150,mg:25,k:200}
+  {id:'m44',n:'Pizza Texas, prostokątna (Ekspress Pizza)',s:'1 kawałek, ok. 120 g',cat:'obiad',p:11,c:30,f:12,fi:1.8,fe:1,ca:150,mg:25,k:200},
+  {id:'m45',n:'Burrito Mex Maxi, wieprzowina (Poco Loco)',s:'salsa średnia',cat:'obiad',p:55,c:100,f:38,fi:10,fe:5,ca:250,mg:120,k:1100,vc:15},
+  {id:'m46',n:'Megapocket (KFC)',s:'1 sztuka, ok. 290 g',cat:'obiad',p:30,c:63,f:38,fi:3,fe:2.5,ca:100,mg:50,k:500}
 ].map(x=>{const o={p:0,c:0,f:0,fi:0,fe:0,ca:0,vd:0,om:0,mg:0,uf:0};for(const[h]of HID)o[h]=0;return Object.assign(o,x)});
 for(const f of START_FOODS)if(LABEL_FIX[f.id])Object.assign(f,LABEL_FIX[f.id]);
 START_FOODS.push(...NEW_FOODS);
