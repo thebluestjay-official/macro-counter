@@ -290,6 +290,14 @@ const CATS=[['owoce','Owoce',1],['warzywa','Warzywa',1],['nabial','Nabiał i bia
 // Which meals a food fits: maly = breakfast and supper, obiad = the main meal, oba = any
 const CATPORA={owoce:'maly',warzywa:'obiad',nabial:'oba',dodatki:'oba',maly:'maly',obiad:'obiad',slodycze:'maly',suple:'maly'};
 const IDPORA={m50:'maly',m0:'maly',m1:'maly',m2:'maly',m7:'maly',m8:'maly',m9:'maly',m31:'maly'};
+// Sweet or savoury: no mozzarella in porridge, no raisins on a ham sandwich
+const SMAK={m3:'wy',m4:'wy',m5:'wy',m6:'wy',m21:'wy',m22:'wy',m23:'wy',m48:'wy',m49:'wy',m19:'sl',m20:'sl',m8:'sl',m9:'sl',m32:'sl',m50:'sl',m29:'sl',m30:'sl'};
+const smakOf=f=>f.smak||SMAK[f.id]||(f.cat==='owoce'||f.cat==='slodycze'?'sl':'');
+function mealFlavor(i){
+  const items=day().meals[i].map(it=>S.foods.find(f=>f.n===it.n)||it);
+  const main=items.filter(f=>f.cat==='maly'&&smakOf(f)),use=main.length?main:items.filter(f=>smakOf(f));
+  const set=new Set(use.map(smakOf));return set.size===1?[...set][0]:'';
+}
 const poraOf=f=>f.pora||IDPORA[f.id]||CATPORA[f.cat]||'oba';
 const fits=(f,i)=>{const p=poraOf(f);return p==='oba'||(p==='obiad')===(i===1)};
 const CATN=Object.fromEntries(CATS.map(c=>[c[0],c[1]])),SUGG=new Set(CATS.filter(c=>c[2]).map(c=>c[0]));
@@ -448,7 +456,8 @@ function suggest(i,raw){
   const dg=dayGaps();
   const sc=x=>{let s=0;for(const[m]of MK){const tm=t[m]||1;s+=wt[m]*Math.min(x[m],gap[m])/tm;s-=1.2*Math.max(0,x[m]-gap[m]-3)/tm}
     for(const[k]of MI){const T=S.mi[k]||1;s+=0.35*Math.min(+x[k]||0,dg[k])/T}return s};
-  const pool=S.foods.filter(x=>SUGG.has(x.cat)&&fits(x,i)).map(x=>({x,s:sc(x)})).filter(o=>o.s>0.05).sort((a,b)=>b.s-a.s).slice(0,9).map(o=>o.x);
+  const fl=mealFlavor(i),opp=fl==='sl'?'wy':fl==='wy'?'sl':'';
+  const pool=S.foods.filter(x=>SUGG.has(x.cat)&&fits(x,i)&&!(opp&&smakOf(x)===opp)).map(x=>({x,s:sc(x)})).filter(o=>o.s>0.05).sort((a,b)=>b.s-a.s).slice(0,9).map(o=>o.x);
   if(raw||pool.length<=3)return pool;
   const st=((sgSkip+Math.floor(Date.now()/36e5))*3)%pool.length;
   return [0,1,2].map(k=>pool[(st+k)%pool.length]);
