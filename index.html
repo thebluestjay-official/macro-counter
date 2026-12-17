@@ -226,6 +226,8 @@ li.row.on{flex-wrap:wrap;row-gap:0}
 .trk{position:relative;overflow:visible!important}
 .trk i{position:absolute;left:0;top:0;bottom:0}
 .trk b{position:absolute;top:-3px;bottom:-3px;width:5px;margin-left:-2.5px;border-radius:3px;background:#b3a6ad}
+.mini.sm b{display:block}
+.mini strong{font-size:15px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -416,6 +418,8 @@ function lowExtras(){
 // Full colour up to the minimum, lighter colour past it; grey marker shows the minimum until it is reached
 function trk(cls,e,mn,t,m){const mp=t?Math.min(100,mn/t*100):0,w=t?Math.min(100,e/t*100):0;
   return '<div class="'+cls+' trk">'+(w>mp?'<i style="width:'+w+'%;background:var(--'+m+'l)"></i><i style="width:'+mp+'%;background:'+COL[m]+'"></i>':'<i style="width:'+w+'%;background:'+COL[m]+'"></i><b style="left:'+mp+'%"></b>')+'</div>'}
+const amt=(e,mn,t)=>e<mn-0.5?r(e)+' g / min '+r(mn)+' g':r(e)+' g / '+r(t)+' g';
+const amtS=(e,mn,t)=>e<mn-0.5?r(e)+' / min '+r(mn):r(e)+' / '+r(t);
 const dayMin=m=>Math.min(S.tgMin[m]||0,target()[m]);
 const mealMin=(i,m)=>{const T=target()[m];return T?mealTarget(i)[m]*dayMin(m)/T:0};
 // Minimums: protein 1 g/kg, fat 0.6 g/kg, carbs 130 g (what the brain uses), never above 80% of the target
@@ -441,7 +445,7 @@ function renderHead(){
   $('dlabel').textContent=diff===0?'Dziś':diff===-1?'Wczoraj':diff===1?'Jutro':cur.toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'short'});
   for(const b of $('dtype').children)b.setAttribute('aria-pressed',b.dataset.t===dtype());
   const T=target(),E=sum(day().meals.flat());
-  $('mbars').innerHTML=MK.map(([m,n])=>'<div><div class="hd">'+n+'<span>'+r(E[m])+' / '+T[m]+' g</span></div>'+trk('tr',E[m],dayMin(m),T[m],m)+'</div>').join('');
+  $('mbars').innerHTML=MK.map(([m,n])=>'<div><div class="hd">'+n+'<span>'+amt(E[m],dayMin(m),T[m])+'</span></div>'+trk('tr',E[m],dayMin(m),T[m],m)+'</div>').join('');
   $('ext').innerHTML=MI.map(([k,n,u,d])=>'<div><div class="hd">'+n+'<span>'+fmt(E[k],d)+' / '+S.mi[k]+(u==='porcje'?'':' '+u)+'</span></div><div class="tr"><i style="width:'+Math.min(100,S.mi[k]?E[k]/S.mi[k]*100:0)+'%"></i></div></div>').join('');
   const lo=lowExtras();
   const tips=[...new Set(lo.filter(x=>x.best).map(x=>x.best.n.toLowerCase()))];
@@ -461,8 +465,8 @@ function renderMeals(){
     const y=new Date(cur);y.setDate(y.getDate()-1);const yItems=dayOf(y).meals[i];
     return '<div class="card meal'+(isOpen?'':' closed')+'"><div class="mh"><h2 data-open="'+i+'" style="cursor:pointer">'+name+'</h2>'+(tag?'<span class="pill">'+tag+'</span>':'')+
       '<button class="ghost" data-open="'+i+'" aria-expanded="'+isOpen+'" style="min-height:44px">'+(isOpen?'Zwiń':'Rozwiń')+'</button></div>'+
-      (isOpen?'':'<div class="mini sm">'+MK.map(([m,n])=>'<div>'+n+' <b>'+r(pr.e[m])+'/'+r(pr.t[m])+'</b>'+trk('t',pr.e[m],mealMin(i,m),pr.t[m],m)+'</div>').join('')+'</div>')+
-      '<div class="body"><div class="mini">'+MK.map(([m,n])=>'<div>'+n+'<strong>'+r(pr.e[m])+' / '+r(pr.t[m])+' g</strong>'+trk('t',pr.e[m],mealMin(i,m),pr.t[m],m)+'</div>').join('')+'</div>'+
+      (isOpen?'':'<div class="mini sm">'+MK.map(([m,n])=>'<div>'+n+'<b>'+amtS(pr.e[m],mealMin(i,m),pr.t[m])+'</b>'+trk('t',pr.e[m],mealMin(i,m),pr.t[m],m)+'</div>').join('')+'</div>')+
+      '<div class="body"><div class="mini">'+MK.map(([m,n])=>'<div>'+n+'<strong>'+amtS(pr.e[m],mealMin(i,m),pr.t[m])+'</strong>'+trk('t',pr.e[m],mealMin(i,m),pr.t[m],m)+'</div>').join('')+'</div>'+
       '<div class="focus">'+pr.msg+(pr.why?'<small>'+pr.why+'</small>':'')+'</div>'+
       (items.length?'<ul style="margin-top:12px">'+items.map((x,k)=>'<li class="row"><button class="nm rb" data-ed="'+i+','+k+'">'+esc(x.n)+(x.q!==1?' ×'+fmt(x.q,1):'')+'<small>'+macroLine({p:x.p*x.q,c:x.c*x.q,f:x.f*x.q})+'</small></button><button class="x" data-del="'+i+','+k+'" aria-label="Usuń '+esc(x.n)+'">✕</button></li>').join('')+'</ul>'+((z=>z?'<p class="small mut" style="margin:6px 0 0">Zapisany jako: '+esc(z.n)+'</p>':'<button class="lnk" data-savec="'+i+'">Zapisz ten posiłek na później</button>')(savedAs(items))):'')+
       '<div class="acts"><button class="pri-btn" data-log="'+i+'">Dodaj</button><button class="soft" data-ai="'+i+'">Opisz</button>'+
