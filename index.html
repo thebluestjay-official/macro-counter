@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--p2:color-mix(in srgb,#6a35d9 32%,#f3e4dc);--p3:color-mix(in srgb,#6a35d9 9%,#f3e4dc);--c2:color-mix(in srgb,#f07a1a 34%,#f3e4dc);--c3:color-mix(in srgb,#f07a1a 10%,#f3e4dc);--f2:color-mix(in srgb,#e0457b 32%,#f3e4dc);--f3:color-mix(in srgb,#e0457b 9%,#f3e4dc);color-scheme:light;--ink:#26142e;--mut:#5f4a66;--card:#fffaf7;--line:#f1dfd6;--pur:#6a35d9;--pur2:#efe7ff;--p:#6a35d9;--c:#f07a1a;--f:#e0457b;--bar:#2a1631}
+:root{--pl:color-mix(in srgb,#6a35d9 42%,#fff);--cl:color-mix(in srgb,#f07a1a 42%,#fff);--fl:color-mix(in srgb,#e0457b 42%,#fff);color-scheme:light;--ink:#26142e;--mut:#5f4a66;--card:#fffaf7;--line:#f1dfd6;--pur:#6a35d9;--pur2:#efe7ff;--p:#6a35d9;--c:#f07a1a;--f:#e0457b;--bar:#2a1631}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
 body{color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;background:#ffb08f}
@@ -223,6 +223,8 @@ li.row.on{flex-wrap:wrap;row-gap:0}
 .qty{flex-basis:100%;display:flex;align-items:center;justify-content:flex-end;gap:2px;font-size:13px;padding-bottom:4px}
 .qty .mut{margin-right:auto;padding-left:30px}
 .qty .x{width:34px;min-height:34px;border-radius:50%;background:#fff;color:var(--pur);font-weight:800}
+.trk{position:relative}
+.trk b{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#2a163150}
 </style>
 </head>
 <body>
@@ -410,8 +412,8 @@ function lowExtras(){
 }
 // Cele z danych o ciele. Energia liczona tylko w tle, nigdy nie jest pokazywana.
 // Track with a darker part up to the minimum and a lighter part up to the target; the fill is what was eaten
-function trk(cls,e,mn,t,m){const mp=t?Math.min(100,mn/t*100):0;
-  return '<div class="'+cls+'" style="background:linear-gradient(90deg,var(--'+m+'2) 0 '+mp+'%,var(--'+m+'3) '+mp+'% 100%)"><i style="width:'+Math.min(100,t?e/t*100:0)+'%;background:'+COL[m]+'"></i></div>'}
+function trk(cls,e,mn,t,m){const mp=t?Math.min(100,mn/t*100):0,ok=e>=mn-0.5;
+  return '<div class="'+cls+' trk"><i style="width:'+Math.min(100,t?e/t*100:0)+'%;background:'+(ok?COL[m]:'var(--'+m+'l)')+'"></i><b style="left:'+mp+'%"></b></div>'}
 const dayMin=m=>Math.min(S.tgMin[m]||0,target()[m]);
 const mealMin=(i,m)=>{const T=target()[m];return T?mealTarget(i)[m]*dayMin(m)/T:0};
 // Minimums: protein 1 g/kg, fat 0.6 g/kg, carbs 130 g (what the brain uses), never above 80% of the target
@@ -437,10 +439,11 @@ function renderHead(){
   $('dlabel').textContent=diff===0?'Dziś':diff===-1?'Wczoraj':diff===1?'Jutro':cur.toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'short'});
   for(const b of $('dtype').children)b.setAttribute('aria-pressed',b.dataset.t===dtype());
   const T=target(),E=sum(day().meals.flat());
-  $('mbars').innerHTML=MK.map(([m,n])=>'<div><div class="hd">'+n+'<span>'+r(E[m])+' z '+T[m]+' g · min '+dayMin(m)+'</span></div>'+trk('tr',E[m],dayMin(m),T[m],m)+'</div>').join('')+'<p class="small mut" style="margin:-2px 0 0">Ciemniejsza część paska to minimum, cały pasek to cel.</p>';
+  $('mbars').innerHTML=MK.map(([m,n])=>'<div><div class="hd">'+n+'<span>'+r(E[m])+' / '+T[m]+' g</span></div>'+trk('tr',E[m],dayMin(m),T[m],m)+'</div>').join('');
   $('ext').innerHTML=MI.map(([k,n,u,d])=>'<div><div class="hd">'+n+'<span>'+fmt(E[k],d)+' / '+S.mi[k]+(u==='porcje'?'':' '+u)+'</span></div><div class="tr"><i style="width:'+Math.min(100,S.mi[k]?E[k]/S.mi[k]*100:0)+'%"></i></div></div>').join('');
   const lo=lowExtras();
-  $('low').innerHTML=lo.length?'<div class="low"><b>Brakuje:</b> '+lo.map(x=>x.g).join(' i ')+'.'+lo.filter(x=>x.best).map(x=>' Pomoże: '+esc(x.best.n.toLowerCase())+' ('+x.g+').').join('')+'</div>':'';
+  const tips=[...new Set(lo.filter(x=>x.best).map(x=>x.best.n.toLowerCase()))];
+  $('low').innerHTML=tips.length?'<div class="low"><b>Dorzuć:</b> '+esc(tips.join(', '))+'</div>':'';
   const mi=curMeal(),sg=suggest(mi);
   $('sugg').innerHTML=sg.length?'<h3 class="lbl">Dodaj do '+MEALS_GEN[mi]+'</h3><div class="chips">'+sg.map(x=>'<button class="chip sg" data-sug="'+mi+','+esc(x.id)+'"><span class="sn">+ '+esc(x.n)+' <small>'+esc(x.s)+'</small></span><span class="tags">'+whyTags(x,mi).join('')+'</span></button>').join('')+'</div>':'';
   for(const t of $('sugg').querySelectorAll('.tags'))while(t.children.length>1&&t.scrollWidth>t.clientWidth+1)t.lastElementChild.remove();
@@ -482,7 +485,7 @@ function renderSet(){
    '<h2 style="font-size:22px;margin-top:18px">Kiedy trenujesz</h2><div class="opts" style="margin-top:10px">'+WT.map((w,i)=>'<button class="opt" data-wt="'+i+'" aria-pressed="'+(S.wtime===i)+'">'+w+'</button>').join('')+'</div></div>'+
    '<div class="card"><details><summary>Skąd te liczby</summary>'+
    '<p class="small">Zapotrzebowanie na energię jest szacowane wzorem Mifflina–St Jeora i Twoją codzienną aktywnością. Aplikacja używa tej liczby w tle i nigdy jej nie pokazuje.</p>'+
-   '<p class="small">Każdy pasek ma <b>minimum</b> (ciemniejsza część) i <b>cel</b> (cały pasek). Minimum to dolna granica, poniżej której nie warto schodzić. Między minimum a celem jest dobrze.</p>'+
+   '<p class="small">Każdy pasek ma <b>minimum</b> (kreska) i <b>cel</b> (cały pasek). Do minimum pasek jest jasny, potem pełnego koloru. Minimum to dolna granica, poniżej której nie warto schodzić. Między minimum a celem jest dobrze.</p>'+
    '<p class="small"><b class="pk">Białko</b>: cel 1,6 g na kg masy ciała. Badania osób trenujących siłowo pokazują, że powyżej tego poziomu korzyść dla mięśni prawie nie rośnie. Minimum to 1 g na kg (oficjalna norma dla osób, które nie ćwiczą, to 0,8).<br><b class="fk">Tłuszcz</b>: cel ok. 0,9 g na kg i co najmniej jedna czwarta energii. Minimum ok. 0,6 g na kg, ze względu na hormony i wchłanianie witamin.<br><b class="ck">Węgle</b>: reszta. Minimum 130 g, czyli mniej więcej tyle, ile dziennie zużywa mózg. W dni treningowe ok. 15% więcej, w dni odpoczynku trochę mniej, więc suma tygodniowa się nie zmienia.</p>'+
    '<p class="small"><b>Cele dzienne</b> to standardowe normy dla dorosłych. <b>Błonnik</b>: 25 g dla kobiet, 38 g dla mężczyzn. <b>Żelazo</b>: 18 mg dla kobiet w wieku 19–50 lat (pokrywa straty przy miesiączce), w innych przypadkach 8 mg. <b>Wapń</b>: 1000 mg, dla kobiet po 50. roku życia 1200 mg. <b>Witamina D</b>: 15 µg (600 j.m.). <b>Omega-3</b>: ok. 250 mg EPA+DHA, czyli tych z tłustych ryb. <b>Owoce i warzywa</b>: 5 porcji po ok. 80 g.</p>'+
    '<p class="small">Witaminę D i omega-3 trudno dostarczyć z jedzenia, jeśli nie jesz tłustych ryb. W Polsce od października do kwietnia witaminę D zwykle się suplementuje, warto zapytać lekarza. Zapotrzebowanie na żelazo bywa bardzo różne, więc przy częstym zmęczeniu lepsze od zgadywania jest badanie krwi.</p>'+
