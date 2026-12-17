@@ -307,6 +307,35 @@ const START_FOODS=[
 ['m28','Winogrona','10 sztuk, 50 g','owoce',0.4,9,0.1,0.5,0.6,0.2,5,0,0],['m29','Czekolada z orzechami','pół tabliczki, 50 g','slodycze',4,24,19,2,0,1.5,50,0,0],['m30','Piernik domowy','1 sztuka, 25 g','slodycze',1.2,18,2.5,0.5,0,0.5,10,0,0],
 ['m31','Orzechy nerkowca','1 łyżka, 12 g','dodatki',2.2,3.6,5.3,0.4,0,0.8,4,0,0],['m32','Jabłka prażone (Lidl)','3 łyżki, 60 g','owoce',0.2,13,0.1,1,0.5,0.1,3,0,0]
 ].map(([id,n,s,cat,p,c,f,fi,fv,fe,ca,vd,om])=>({id,n,s,cat,p,c,f,fi,fe,ca,vd,om,mg:MG0[id]||0,...exOf(id)}));
+// Values from the user's own product labels (Lidl), per their usual portion
+const LABEL_FIX={
+  m2:{n:'Mleko bez laktozy',s:'szklanka 250 ml',p:7.5,c:11.8,f:8},
+  m3:{s:'cała kulka, 125 g',p:21,c:2.5,f:20},
+  m4:{s:'plaster ok. 20 g',p:5.1,c:0,f:7},
+  m5:{n:'Polędwica sopocka',s:'plaster ok. 15 g',p:2.7,c:0.2,f:0.4,ca:2,fe:0.1},
+  m6:{s:'łyżka, 15 g',p:0.6,c:2,f:6.5,fi:0.5,uf:5.7},
+  m19:{s:'60 g płatków + 200 ml mleka bez laktozy',p:14.5,c:42,f:10.6,fi:7.1},
+  m20:{s:'60 g płatków, odrobina mleka',p:10,c:35,f:5.8,fi:7.1},
+  m21:{s:'1 kromka, masło, 2 plastry cheddara',p:14.7,c:25,f:18.7},
+  m22:{n:'Kanapka z polędwicą',s:'1 kromka, masło, 2 plastry polędwicy',p:9.9,c:25.3,f:5.5,ca:20}
+};
+// Supplements and restaurant orders (restaurant values are estimates)
+const NEW_FOODS=[
+  {id:'m33',n:'Magnefar B6 Forte',s:'1 tabletka',cat:'suple',mg:100},
+  {id:'m34',n:'Chicken korma (Indian Flame)',s:'450 g, bez ryżu',cat:'obiad',p:45,c:27,f:50,fi:3,fe:2.5,ca:120,mg:70,k:700},
+  {id:'m35',n:'Mango chicken (Indian Flame)',s:'450 g, bez ryżu',cat:'obiad',p:45,c:45,f:36,fi:3,fe:2,ca:80,mg:60,vc:15,k:700},
+  {id:'m36',n:'Butter chicken (Indian Flame)',s:'450 g, bez ryżu',cat:'obiad',p:50,c:27,f:45,fi:3,fe:3,ca:120,mg:70,vc:10,k:800},
+  {id:'m37',n:'Butter naan (Indian Flame)',s:'1 sztuka',cat:'obiad',p:9,c:50,f:12,fi:2,fe:1.5,ca:80,mg:25},
+  {id:'m38',n:'Butter roti (Indian Flame)',s:'1 sztuka',cat:'obiad',p:5,c:28,f:7,fi:4,fe:1.5,ca:20,mg:40},
+  {id:'m39',n:'Filet w płatkach z ziemniakami (Family Bistro)',s:'duży filet, ziemniaki, marchewka z groszkiem',cat:'obiad',p:54,c:76,f:33,fi:9,fe:3.5,ca:60,mg:110,vd:0.3,k:1500,vc:25,vk:20},
+  {id:'m40',n:'Żurek (Kwant)',s:'300 ml',cat:'obiad',p:12,c:18,f:18,fi:1.5,fe:1.5,ca:60,mg:30,vd:0.8,k:400},
+  {id:'m41',n:'Gołąbki w sosie pomidorowym (Kwant)',s:'2 sztuki',cat:'obiad',p:30,c:40,f:22,fi:7,fe:4,ca:120,mg:80,k:1200,vc:50,vk:100},
+  {id:'m42',n:'Devolay z ziemniakami i surówką (Kwant)',s:'z masłem, surówka z białej kapusty',cat:'obiad',p:46,c:66,f:40,fi:8,fe:3,ca:90,mg:100,k:1500,vc:50,vk:80},
+  {id:'m43',n:'Lunch standard (Miyama Sushi)',s:'miso, 2 nigiri wege, California roll, hosomaki wege',cat:'obiad',p:19,c:107,f:15,fi:5,fe:2.5,ca:100,mg:60,k:500,vk:15},
+  {id:'m44',n:'Pizza Texas, prostokątna (Ekspress Pizza)',s:'1 kawałek, ok. 120 g',cat:'obiad',p:11,c:30,f:12,fi:1.8,fe:1,ca:150,mg:25,k:200}
+].map(x=>{const o={p:0,c:0,f:0,fi:0,fe:0,ca:0,vd:0,om:0,mg:0,uf:0};for(const[h]of HID)o[h]=0;return Object.assign(o,x)});
+for(const f of START_FOODS)if(LABEL_FIX[f.id])Object.assign(f,LABEL_FIX[f.id]);
+START_FOODS.push(...NEW_FOODS);
 const MI_DEFAULT={fi:25,mg:310,fe:18,ca:1000,vd:15,om:250};
 function calcMicros(pf){
   const m=pf&&pf.sex==='m',age=(pf&&pf.age)||30;
@@ -315,7 +344,7 @@ function calcMicros(pf){
 
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S)S={foods:START_FOODS.map(x=>({...x})),days:{},tg:{rest:{p:130,c:180,f:60},workout:{p:130,c:240,f:55}},wdays:[2,5],wtime:2,mi:{...MI_DEFAULT},combos:[],v:10};
+if(!S)S={foods:START_FOODS.map(x=>({...x})),days:{},tg:{rest:{p:130,c:180,f:60},workout:{p:130,c:240,f:55}},wdays:[2,5],wtime:2,mi:{...MI_DEFAULT},combos:[],v:11};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 // Upgrades for data saved by earlier versions
 if(!(S.v>=2)){for(const f of S.foods)for(const[k]of MI)if(f[k]==null)f[k]=0;S.mi=S.profile&&!S.profile.skipped?calcMicros(S.profile):{...MI_DEFAULT};S.v=2}
@@ -840,6 +869,11 @@ document.querySelector('.wrap').addEventListener('change',e=>{
   if(e.target.id==='imp'){const f=e.target.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);if(!d||!Array.isArray(d.foods)||!d.days)throw 0;if(!confirm('Zastąpić obecne dane tą kopią?'))return;localStorage.setItem(KEY,JSON.stringify(d));location.reload()}).catch(()=>toast('To nie wygląda na kopię z tej aplikacji.'));return}const mi=e.target.dataset.mi;if(mi){S.mi[mi]=Math.max(0,+e.target.value||0);save();renderHead();return}const tm=e.target.dataset.tgmin;if(tm){S.tgMin[tm]=Math.max(0,+e.target.value||0);save();renderHead();return}
   const t=e.target.dataset.tg;if(!t)return;const[k,m]=t.split(',');S.tg[k][m]=Math.max(0,+e.target.value||0);save();renderHead()});
 
+if(!(S.v>=11)){
+  for(const f of S.foods)if(LABEL_FIX[f.id])Object.assign(f,LABEL_FIX[f.id]);
+  const ids=new Set(S.foods.map(f=>f.id)),names=new Set(S.foods.map(f=>f.n.toLowerCase()));
+  for(const x of NEW_FOODS)if(!ids.has(x.id)&&!names.has(x.n.toLowerCase()))S.foods.push({...x});
+}
 if(!(S.v>=10)){for(const f of S.foods)if(f.k==null&&f.vc==null)Object.assign(f,exOf(f.id))}
 if(!(S.v>=9)){
   // Magnesium replaces fruit & veg servings
@@ -855,7 +889,7 @@ if(!(S.v>=8)){
   if(pf&&!pf.skipped&&pf.kg&&S.tg.rest.p===r5(pf.kg*[2.0,1.6,1.8][pf.goal]))S.tg=calcTargets(pf);
   S.v=8;
 }
-if(S.v<10)S.v=10;
+if(S.v<11)S.v=11;
 if(!S.tgMin)S.tgMin=calcMin(S.profile,S.tg);
 save();
 render();
