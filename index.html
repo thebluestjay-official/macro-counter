@@ -307,9 +307,9 @@ const exOf=id=>{const o={uf:0};for(const[h]of HID)o[h]=0;return Object.assign(o,
 const CATS=[['owoce','Owoce',1],['warzywa','Warzywa',1],['nabial','Nabiał i białko',1],['dodatki','Dodatki',1],['maly','Małe posiłki',0],['obiad','Obiady',0],['slodycze','Słodycze',0],['suple','Suplementy',1]];
 // Which meals a food fits: maly = breakfast and supper, obiad = the main meal, oba = any
 const CATPORA={owoce:'maly',warzywa:'obiad',nabial:'oba',dodatki:'oba',maly:'maly',obiad:'obiad',slodycze:'maly',suple:'maly'};
-const IDPORA={m57:'maly',m54:'maly',m50:'maly',m0:'maly',m1:'maly',m2:'maly',m7:'maly',m8:'maly',m9:'maly',m31:'maly'};
+const IDPORA={m63:'maly',m64:'maly',m57:'maly',m54:'maly',m50:'maly',m0:'maly',m1:'maly',m2:'maly',m7:'maly',m8:'maly',m9:'maly',m31:'maly'};
 // Sweet or savoury: no mozzarella in porridge, no raisins on a ham sandwich
-const SMAK={m61:'sl',m62:'sl',m59:'wy',m56:'wy',m51:'wy',m52:'wy',m53:'wy',m54:'sl',m0:'wy',m3:'wy',m4:'wy',m5:'wy',m6:'wy',m21:'wy',m22:'wy',m23:'wy',m48:'wy',m49:'wy',m19:'sl',m20:'sl',m8:'sl',m9:'sl',m32:'sl',m50:'sl',m29:'sl',m30:'sl'};
+const SMAK={m63:'sl',m64:'sl',m61:'sl',m62:'sl',m59:'wy',m56:'wy',m51:'wy',m52:'wy',m53:'wy',m54:'sl',m0:'wy',m3:'wy',m4:'wy',m5:'wy',m6:'wy',m21:'wy',m22:'wy',m23:'wy',m48:'wy',m49:'wy',m19:'sl',m20:'sl',m8:'sl',m9:'sl',m32:'sl',m50:'sl',m29:'sl',m30:'sl'};
 const smakOf=f=>f.smak||SMAK[f.id]||(f.cat==='owoce'||f.cat==='slodycze'?'sl':'');
 function mealFlavor(i){
   const items=day().meals[i].map(it=>S.foods.find(f=>f.n===it.n)||it);
@@ -321,7 +321,7 @@ const GRP=[['owoce','Owoce'],['warzywa','Warzywa'],['ryba','Ryby']];
 const GRP_ID={m0:'nabial',m1:'nabial',m2:'nabial',m3:'nabial',m4:'nabial',m5:'mieso',m6:'',m7:'orzechy',m8:'owoce',m9:'owoce',m10:'owoce',m11:'owoce',m12:'owoce',m13:'owoce',m14:'owoce',m15:'warzywa',m16:'warzywa',m17:'',m18:'',
   m19:'nabial',m20:'',m21:'nabial',m22:'mieso',m23:'',m24:'ryba',m25:'',m26:'',m27:'mieso nabial',m28:'owoce',m29:'slodycze orzechy',m30:'slodycze',m31:'orzechy',m32:'owoce',m33:'',
   m34:'mieso',m35:'mieso',m36:'mieso',m37:'',m38:'',m39:'mieso warzywa',m40:'mieso',m41:'mieso warzywa',m42:'mieso warzywa',m43:'ryba',m44:'mieso nabial',m45:'mieso warzywa',m46:'mieso',m47:'mieso warzywa',
-  m48:'nabial',m49:'nabial',m50:'orzechy',m51:'ryba',m52:'jajka',m53:'nabial',m54:'',m55:'mieso',m56:'warzywa',m57:'',m58:'warzywa',m59:'warzywa',m60:'',m61:'',m62:''};
+  m48:'nabial',m49:'nabial',m50:'orzechy',m51:'ryba',m52:'jajka',m53:'nabial',m54:'',m55:'mieso',m56:'warzywa',m57:'',m58:'warzywa',m59:'warzywa',m60:'',m61:'',m62:'',m63:'',m64:''};
 const GRP_RX=[['ryba',/łoso|tuńcz|ryb|śledź|makrel|dorsz|krewet|sushi|sashimi/i],['mieso',/kurcz|chicken|wieprz|wołow|szynk|polędw|kiełbas|kabanos|mięs|indyk|kebab|gyros|bolognese|schab|boczek/i],['jajka',/jaj/i],
   ['nabial',/ser|serek|twaróg|jogurt|skyr|mleko|kefir|mozzarel|feta/i],['warzywa',/warzyw|sałat|surówk|pomidor|ogór|papryk|brokuł|marchew|fasol|groszek|szpinak|kapust/i],['owoce',/owoc|jabł|banan|gruszk|malin|borów|truskaw|pomarań|winogr|mango/i],
   ['orzechy',/orzech|migdał|nasion|pestk|chia/i],['slodycze',/czekol|ciast|piernik|baton|cukier|lody|deser/i]];
@@ -384,13 +384,15 @@ const NEW_FOODS=[
   {id:'m47',n:'Wrap tajski z kurczakiem (Salad Story)',s:'standard, 320 g',cat:'obiad',p:20,c:74,f:16,fi:5,fe:2.5,ca:80,mg:70,k:600,vc:20,vk:30,uf:12},
   {id:'m48',n:'Kanapka z mozzarellą i pesto',s:'1 kromka, pół kulki mozzarelli, łyżka pesto',cat:'maly',p:15.6,c:28.3,f:17.2,fi:1.7,fe:1.3,ca:215,mg:35,vk:10,uf:6},
   {id:'m49',n:'Kanapka z serkiem wiejskim',s:'1 kromka, pół kubka serka (100 g)',cat:'maly',p:15.5,c:27,f:5.7,fi:1.2,fe:1.1,ca:90,mg:23,k:100},
-  {id:'m50',n:'Nasiona chia',s:'1 łyżka, 12 g',cat:'dodatki',p:2,c:0.9,f:3.7,fi:4.1,fe:0.9,ca:75,mg:40,uf:3},
+  {id:'m50',n:'Nasiona chia',s:'1 łyżka, 9 g',cat:'dodatki',p:1.5,c:0.7,f:2.8,fi:3.1,fe:0.7,ca:56,mg:30,uf:2.3},
   {id:'m51',n:'Tuńczyk w oliwie',s:'puszka, ok. 120 g po odsączeniu',cat:'nabial',p:30,c:0,f:11,fe:1.6,ca:15,mg:35,vd:2.4,om:200,k:250,uf:8},
   {id:'m52',n:'Jajko na twardo',s:'1 sztuka',cat:'nabial',p:6.5,c:0.4,f:5.5,fe:1,ca:28,mg:6,vd:1.1,om:25,k:70},
   {id:'m53',n:'Gzik',s:'twaróg, rzodkiewka, szczypiorek, ok. 150 g',cat:'maly',p:23,c:6,f:8,fi:0.5,fe:0.3,ca:120,mg:15,k:250,vc:8},
   {id:'m54',n:'Dżem porzeczkowy 100% owoców',s:'1 łyżka, 20 g',cat:'dodatki',p:0.1,c:9,f:0,fi:0.6,mg:2,vc:5,k:40},
   {id:'m55',n:'Makaron bolognese',s:'450 g',cat:'obiad',p:32,c:80,f:22,fi:6,fe:4,ca:80,mg:70,k:900,vc:15},
   {id:'m56',n:'Barszcz z uszkami',s:'talerz barszczu, 7 uszek z grzybami',cat:'obiad',p:7,c:43,f:5.5,fi:3.5,fe:2,ca:40,mg:35,k:650,vc:8},
+  {id:'m63',n:'Pasta orzechowa 100%',s:'1 łyżeczka, 7 g',cat:'dodatki',p:1.8,c:1.3,f:3.2,fi:0.5,mg:12,fe:0.1,uf:2.8},
+  {id:'m64',n:'Odżywka białkowa orzechowa',s:'pół saszetki, 17,5 g',cat:'dodatki',p:13,c:2,f:0.8,ca:70},
   {id:'m57',n:'Odżywka białkowa WPC',s:'10 g (1/3 saszetki)',cat:'dodatki',p:7.6,c:0.8,f:0.5,ca:40},
   {id:'m58',n:'Bowl Kurczak Curry (Salad Story)',s:'525 g, marchew zamiast papryki',cat:'obiad',p:25,c:55,f:41,fi:10,fe:4.5,ca:120,mg:120,k:1000,vc:20,vk:200,uf:30},
   {id:'m59',n:'Mozzarella Kurczak (Salad Story)',s:'300 g',cat:'obiad',p:24,c:56,f:27,fi:7,fe:2.5,ca:250,mg:60,k:500,vc:15,vk:60},
@@ -408,7 +410,7 @@ function calcMicros(pf){
 
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S)S={foods:START_FOODS.map(x=>({...x})),days:{},tg:{rest:{p:130,c:180,f:60},workout:{p:130,c:240,f:55}},wdays:[2,5],wtime:2,mi:{...MI_DEFAULT},combos:[],v:23};
+if(!S)S={foods:START_FOODS.map(x=>({...x})),days:{},tg:{rest:{p:130,c:180,f:60},workout:{p:130,c:240,f:55}},wdays:[2,5],wtime:2,mi:{...MI_DEFAULT},combos:[],v:24};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 // Upgrades for data saved by earlier versions
 if(!(S.v>=2)){for(const f of S.foods)for(const[k]of MI)if(f[k]==null)f[k]=0;S.mi=S.profile&&!S.profile.skipped?calcMicros(S.profile):{...MI_DEFAULT};S.v=2}
@@ -983,6 +985,7 @@ document.querySelector('.wrap').addEventListener('change',e=>{
   if(e.target.id==='imp'){const f=e.target.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);if(!d||!Array.isArray(d.foods)||!d.days)throw 0;if(!confirm('Zastąpić obecne dane tą kopią?'))return;localStorage.setItem(KEY,JSON.stringify(d));location.reload()}).catch(()=>toast('To nie wygląda na kopię z tej aplikacji.'));return}const mi=e.target.dataset.mi;if(mi){S.mi[mi]=Math.max(0,+e.target.value||0);save();renderHead();return}const tm=e.target.dataset.tgmin;if(tm){S.tgMin[tm]=Math.max(0,+e.target.value||0);save();renderHead();return}
   const t=e.target.dataset.tg;if(!t)return;const[k,m]=t.split(',');S.tg[k][m]=Math.max(0,+e.target.value||0);save();renderHead()});
 
+if(!(S.v>=24)){for(const id of['m63','m64']){const x=NEW_FOODS.find(f=>f.id===id);if(!S.foods.some(f=>f.id===id||f.n.toLowerCase()===x.n.toLowerCase()))S.foods.push({...x})}const ch=S.foods.find(f=>f.id==='m50');if(ch&&ch.s==='1 łyżka, 12 g')Object.assign(ch,{n:'Nasiona chia',s:'1 łyżka, 9 g',cat:'dodatki',p:1.5,c:0.7,f:2.8,fi:3.1,fe:0.7,ca:56,mg:30,uf:2.3})}
 if(!(S.v>=23)){for(const id of['m61','m62']){const x=NEW_FOODS.find(f=>f.id===id);if(!S.foods.some(f=>f.id===id||f.n.toLowerCase()===x.n.toLowerCase()))S.foods.push({...x})}}
 if(!(S.v>=22)){const x=NEW_FOODS.find(f=>f.id==='m60');if(!S.foods.some(f=>f.id==='m60'||f.n.toLowerCase()===x.n.toLowerCase()))S.foods.push({...x})}
 if(!(S.v>=21)){const x=NEW_FOODS.find(f=>f.id==='m59');if(!S.foods.some(f=>f.id==='m59'||f.n.toLowerCase()===x.n.toLowerCase()))S.foods.push({...x})}
@@ -1019,7 +1022,7 @@ if(!(S.v>=8)){
   if(pf&&!pf.skipped&&pf.kg&&S.tg.rest.p===r5(pf.kg*[2.0,1.6,1.8][pf.goal]))S.tg=calcTargets(pf);
   S.v=8;
 }
-if(S.v<23)S.v=23;
+if(S.v<24)S.v=24;
 if(!S.tgMin)S.tgMin=calcMin(S.profile,S.tg);
 save();
 render();
