@@ -448,7 +448,7 @@ const r5=n=>Math.max(0,Math.round(n/5)*5);
 const fmt=(v,d)=>(d?String(Math.round(v*10)/10):String(Math.round(v))).replace('.',',');
 const fmtQ=q=>String(Math.round(q*100)/100).replace('.',',');
 // Grams (or ml) of q portions, read from the portion text, e.g. '1 łyżka, 9 g' ×2 → '18 g'
-function gramsOf(x,q){let t=x.s;if(!t){const f=S.foods.find(f=>f.n.toLowerCase()===String(x.n).toLowerCase());t=f&&f.s}const m=[...String(t||'').matchAll(/(\d+(?:[.,]\d+)?)\s*(g|ml)(?![a-ząęółśżźćń])/gi)].pop();if(!m)return '';const v=parseFloat(m[1].replace(',','.'))*(q||1);return (v>=20?String(Math.round(v)):fmt(v,1))+' '+m[2].toLowerCase()}
+function gramsOf(x,q){let t=x.s;if(!t){const f=S.foods.find(f=>f.n.toLowerCase()===String(x.n).toLowerCase());t=f&&f.s}const m=[...String(t||'').matchAll(/(\d+(?:[.,]\d+)?)\s*(g|ml)(?![a-ząęółśżźćń])/gi)][0];if(!m)return '';const v=parseFloat(m[1].replace(',','.'))*(q||1);return (v>=20?String(Math.round(v)):fmt(v,1))+' '+m[2].toLowerCase()}
 const qLabel=x=>{const q=+x.q||1,g=gramsOf(x,q);return (q!==1?' ×'+fmtQ(q):'')+(g?' · '+g:'')};
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 // The day changes at 2:00, so a late snack after midnight still counts as yesterday's kolacja
@@ -706,7 +706,7 @@ function drawSum(){
 function drawDone(){drawSum();const n=Object.keys(qty).length,b=$('ldone');b.disabled=!n;b.textContent=n?'Gotowe · dodaj '+n:'Zaznacz produkty'}
 function rowHtml(x){const on=x.id in qty,id=esc(x.id);
   return '<li class="row'+(on?' on':'')+'"><input type="checkbox" class="ck" id="lk-'+id+'" data-tick="'+id+'"'+(on?' checked':'')+'><label for="lk-'+id+'" class="nm">'+esc(x.n)+'<small>'+(x.items?esc(x.items.map(y=>y.n).join(', '))+' · '+macroLine(sum(x.items)):esc(x.s)+' · '+macroLine(x))+'</small></label>'+
-  (on?'<span class="qty"><span class="mut">Ile porcji</span><button class="x" data-qm="'+id+'" aria-label="Mniej: '+esc(x.n)+'">−</button><span class="qn">'+fmt(qty[x.id],1)+'×'+((g=>g?' · '+g:'')(x.items?'':gramsOf(x,qty[x.id]*share)))+'</span><button class="x" data-qp="'+id+'" aria-label="Więcej: '+esc(x.n)+'">+</button></span>':'')+'</li>'}
+  (on?'<span class="qty"><span class="mut">Ile porcji</span><button class="x" data-qm="'+id+'" aria-label="Mniej: '+esc(x.n)+'">−</button><span class="qn">'+fmt(qty[x.id],1)+'×'+((g=>g?' · '+g:'')(x.items?'':gramsOf(x,qty[x.id])))+'</span><button class="x" data-qp="'+id+'" aria-label="Więcej: '+esc(x.n)+'">+</button></span>':'')+'</li>'}
 function drawLog(){
   const q=($('q').value||'').toLowerCase(),cnt=counts();
   for(const b of $('fc').children)b.setAttribute('aria-pressed',b.dataset.fc===fcat);
