@@ -232,6 +232,7 @@ li.row.on{flex-wrap:wrap;row-gap:0}
 .sgr{width:28px;height:28px;min-height:0;padding:0;border-radius:50%;border:0;background:transparent;color:var(--pur,#6a35d9);font-size:18px;line-height:1;cursor:pointer}
 .tag.t-h{background:#eef2ea;color:#4d6b3c}
 .sortseg{margin:8px 0 4px}
+.meal.snack .snsum{margin:6px 0 0}.meal.snack.closed .body{display:none}
 .split{position:relative;height:44px;margin:14px 0 6px}
 .spbar{position:absolute;left:0;right:0;top:12px;height:20px;display:flex;border-radius:999px;overflow:hidden}
 .spbar i{flex-basis:0;display:block}.spbar i:nth-child(1){background:color-mix(in srgb,var(--pur) 30%,#fff)}.spbar i:nth-child(2){background:var(--pur)}.spbar i:nth-child(3){background:color-mix(in srgb,var(--pur) 60%,#fff)}
@@ -299,8 +300,10 @@ li.row.on{flex-wrap:wrap;row-gap:0}
 
 <script>
 {
-const MEALS=['Śniadanie','Obiad','Kolacja'];
-const MEALS_GEN=['śniadania','obiadu','kolacji'];
+const MEALS=['Śniadanie','Obiad','Kolacja','Przekąska'];
+// Przekąska has no target of its own: what is eaten there counts against obiad and kolacja
+const SNACK=3,ORDER=[0,1,3,2];
+const MEALS_GEN=['śniadania','obiadu','kolacji','przekąski'];
 const MK=[['p','Białko','białka'],['c','Węgle','węgli'],['f','Tłuszcz','tłuszczu']];
 const COL={p:'var(--p)',c:'var(--c)',f:'var(--f)'};
 const KEY='macro-meals-v1';
@@ -318,9 +321,9 @@ const exOf=id=>{const o={uf:0};for(const[h]of HID)o[h]=0;return Object.assign(o,
 const CATS=[['owoce','Owoce',1],['warzywa','Warzywa',1],['nabial','Nabiał i białko',1],['dodatki','Dodatki',1],['maly','Małe posiłki',0],['obiad','Obiady',0],['slodycze','Słodycze',0],['suple','Suplementy',1]];
 // Which meals a food fits: maly = breakfast and supper, obiad = the main meal, oba = any
 const CATPORA={owoce:'maly',warzywa:'obiad',nabial:'oba',dodatki:'oba',maly:'maly',obiad:'obiad',slodycze:'maly',suple:'maly'};
-const IDPORA={m69:'maly',m68:'maly',m63:'maly',m64:'maly',m57:'maly',m54:'maly',m50:'maly',m0:'maly',m1:'maly',m2:'maly',m7:'maly',m8:'maly',m9:'maly',m31:'maly'};
+const IDPORA={m70:'maly',m69:'maly',m68:'maly',m63:'maly',m64:'maly',m57:'maly',m54:'maly',m50:'maly',m0:'maly',m1:'maly',m2:'maly',m7:'maly',m8:'maly',m9:'maly',m31:'maly'};
 // Sweet or savoury: no mozzarella in porridge, no raisins on a ham sandwich
-const SMAK={m68:'sl',m67:'sl',m65:'wy',m66:'wy',m63:'sl',m64:'sl',m61:'sl',m62:'sl',m59:'wy',m56:'wy',m51:'wy',m52:'wy',m53:'wy',m54:'sl',m0:'wy',m3:'wy',m4:'wy',m5:'wy',m6:'wy',m21:'wy',m22:'wy',m23:'wy',m48:'wy',m49:'wy',m19:'sl',m20:'sl',m8:'sl',m9:'sl',m32:'sl',m50:'sl',m29:'sl',m30:'sl'};
+const SMAK={m70:'sl',m68:'sl',m67:'sl',m65:'wy',m66:'wy',m63:'sl',m64:'sl',m61:'sl',m62:'sl',m59:'wy',m56:'wy',m51:'wy',m52:'wy',m53:'wy',m54:'sl',m0:'wy',m3:'wy',m4:'wy',m5:'wy',m6:'wy',m21:'wy',m22:'wy',m23:'wy',m48:'wy',m49:'wy',m19:'sl',m20:'sl',m8:'sl',m9:'sl',m32:'sl',m50:'sl',m29:'sl',m30:'sl'};
 const smakOf=f=>f.smak||SMAK[f.id]||(f.cat==='owoce'||f.cat==='slodycze'?'sl':'');
 function mealFlavor(i){
   const items=day().meals[i].map(it=>S.foods.find(f=>f.n===it.n)||it);
@@ -332,7 +335,7 @@ const GRP=[['owoce','Owoce'],['warzywa','Warzywa'],['ryba','Ryby']];
 const GRP_ID={m0:'nabial',m1:'nabial',m2:'nabial',m3:'nabial',m4:'nabial',m5:'mieso',m6:'',m7:'orzechy',m8:'owoce',m9:'owoce',m10:'owoce',m11:'owoce',m12:'owoce',m13:'owoce',m14:'owoce',m15:'warzywa',m16:'warzywa',m17:'',m18:'',
   m19:'nabial',m20:'',m21:'nabial',m22:'mieso',m23:'',m24:'ryba',m25:'',m26:'',m27:'mieso nabial',m28:'owoce',m29:'slodycze orzechy',m30:'slodycze',m31:'orzechy',m32:'owoce',m33:'',
   m34:'mieso',m35:'mieso',m36:'mieso',m37:'',m38:'',m39:'mieso warzywa',m40:'mieso',m41:'mieso warzywa',m42:'mieso warzywa',m43:'ryba',m44:'mieso nabial',m45:'mieso warzywa',m46:'mieso',m47:'mieso warzywa',
-  m48:'nabial',m49:'nabial',m50:'orzechy',m51:'ryba',m52:'jajka',m53:'nabial',m54:'',m55:'mieso',m56:'warzywa',m57:'',m58:'warzywa',m59:'warzywa',m60:'',m61:'',m62:'',m63:'',m64:'',m65:'warzywa',m66:'',m67:'',m68:'',m69:''};
+  m48:'nabial',m49:'nabial',m50:'orzechy',m51:'ryba',m52:'jajka',m53:'nabial',m54:'',m55:'mieso',m56:'warzywa',m57:'',m58:'warzywa',m59:'warzywa',m60:'',m61:'',m62:'',m63:'',m64:'',m65:'warzywa',m66:'',m67:'',m68:'',m69:'',m70:'orzechy owoce'};
 const GRP_RX=[['ryba',/łoso|tuńcz|ryb|śledź|makrel|dorsz|krewet|sushi|sashimi/i],['mieso',/kurcz|chicken|wieprz|wołow|szynk|polędw|kiełbas|kabanos|mięs|indyk|kebab|gyros|bolognese|schab|boczek/i],['jajka',/jaj/i],
   ['nabial',/ser|serek|twaróg|jogurt|skyr|mleko|kefir|mozzarel|feta/i],['warzywa',/warzyw|sałat|surówk|pomidor|ogór|papryk|brokuł|marchew|fasol|groszek|szpinak|kapust/i],['owoce',/owoc|jabł|banan|gruszk|malin|borów|truskaw|pomarań|winogr|mango/i],
   ['orzechy',/orzech|migdał|nasion|pestk|chia/i],['slodycze',/czekol|ciast|piernik|baton|cukier|lody|deser/i]];
@@ -349,7 +352,7 @@ const CATN=Object.fromEntries(CATS.map(c=>[c[0],c[1]])),SUGG=new Set(CATS.filter
 // [id, name, serving, cat, P, C, F, fiber g, fruit/veg portions, iron mg, calcium mg, vit D µg, omega-3 EPA+DHA mg]. Approximate values.
 const MG0={m0:16,m1:18,m2:27,m3:25,m4:6,m5:4,m6:10,m7:60,m8:6,m9:1,m10:9,m11:2,m12:32,m13:9,m14:13,m15:45,m16:30,m19:100,m20:85,m21:25,m22:22,m23:15,m24:25,m25:44,m26:20,m27:45,m28:4,m29:45,m30:10,m31:35,m32:3};
 const START_FOODS=[
-['m0','Serek wiejski','kubek 200 g','nabial',22,4,10,0,0,0.2,150,0,0],['m1','Jogurt naturalny','kubek 150 g','nabial',6,7,4,0,0,0.1,180,0,0],['m2','Mleko','szklanka 250 ml','nabial',8.5,12,5,0,0,0.1,300,0,0],
+['m0','Serek wiejski','kubek 200 g','nabial',22,4,10,0,0,0.2,150,0,0],['m1','Jogurt naturalny','kubek 180 g','nabial',8.6,7.2,5.6,0,0,0.1,216,0,0],['m2','Mleko','szklanka 250 ml','nabial',8.5,12,5,0,0,0.1,300,0,0],
 ['m3','Mozzarella','cała kulka, 125 g','nabial',23,1.5,22,0,0,0.3,400,0.4,0],['m4','Ser cheddar','plaster 20 g','nabial',5,0,7,0,0,0.1,145,0.1,0],['m5','Szynka','plaster 20 g','nabial',3.5,0.5,1,0,0,0.2,2,0.1,0],
 ['m6','Pesto','łyżka','dodatki',1,1,7,0.2,0,0.1,30,0,0],['m7','Orzechy','garść, 30 g','dodatki',5,6,15,2.5,0,1,30,0,0],
 ['m8','Rodzynki','2 łyżki, 20 g','dodatki',0.5,16,0,0.8,0.7,0.4,10,0,0],['m9','Suszona żurawina','2 łyżki, 20 g','dodatki',0,16,0.3,1,0.7,0.1,2,0,0],
@@ -405,6 +408,7 @@ const NEW_FOODS=[
   {id:'m67',n:'Czekoladka merci zimowa',s:'1 sztuka, 12,5 g',cat:'slodycze',p:0.9,c:6.2,f:4.7,mg:10,fe:0.2,ca:25},
   {id:'m68',n:'Miód wielokwiatowy',s:'1 łyżeczka, 8 g',cat:'dodatki',p:0,c:6.5,f:0},
   {id:'m69',n:'Kawa przelewowa V60, czarna',s:'kubek, 280 ml',cat:'dodatki',p:0.3,c:0,f:0.1,mg:20,k:140},
+  {id:'m70',n:'Mieszanka orzechów z żurawiną',s:'garść, 30 g',cat:'dodatki',p:3.6,c:12,f:9.6,fi:1.5,mg:45,fe:0.7,ca:15,uf:7.5,ve:1.5},
   {id:'m55',n:'Makaron bolognese',s:'450 g',cat:'obiad',p:32,c:80,f:22,fi:6,fe:4,ca:80,mg:70,k:900,vc:15},
   {id:'m56',n:'Barszcz z uszkami',s:'talerz barszczu, 7 uszek z grzybami',cat:'obiad',p:7,c:43,f:5.5,fi:3.5,fe:2,ca:40,mg:35,k:650,vc:8},
   {id:'m63',n:'Pasta orzechowa 100%',s:'1 łyżka, 15 g',cat:'dodatki',p:3.9,c:2.9,f:6.9,fi:1.1,mg:25,fe:0.3,uf:6},
@@ -426,7 +430,7 @@ function calcMicros(pf){
 
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S)S={foods:START_FOODS.map(x=>({...x})),days:{},tg:{rest:{p:130,c:180,f:60},workout:{p:130,c:240,f:55}},wdays:[2,5],wtime:2,mi:{...MI_DEFAULT},combos:[],v:30};
+if(!S)S={foods:START_FOODS.map(x=>({...x})),days:{},tg:{rest:{p:130,c:180,f:60},workout:{p:130,c:240,f:55}},wdays:[2,5],wtime:2,mi:{...MI_DEFAULT},combos:[],v:31};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 // Upgrades for data saved by earlier versions
 if(!(S.v>=2)){for(const f of S.foods)for(const[k]of MI)if(f[k]==null)f[k]=0;S.mi=S.profile&&!S.profile.skipped?calcMicros(S.profile):{...MI_DEFAULT};S.v=2}
@@ -471,14 +475,14 @@ const logNow=()=>{const d=new Date(Date.now()-2*36e5);d.setHours(12,0,0,0);retur
 let cur=logNow();
 let view='today',open=null,sample=null,canImg=false,sampleTried=false;
 
-const dayOf=d=>{const k=ymd(d);return S.days[k]||(S.days[k]={meals:[[],[],[]],type:null})};
+const dayOf=d=>{const k=ymd(d),x=S.days[k];if(x){while(x.meals.length<4)x.meals.push([]);return x}return S.days[k]={meals:[[],[],[],[]],type:null}};
 const day=()=>dayOf(cur);
 const dtype=()=>day().type||(S.wdays.includes(cur.getDay())?'workout':'rest');
 const target=()=>S.tg[dtype()];
 const sum=items=>{const a={};for(const k of KEYS)a[k]=0;for(const x of items)for(const k of KEYS)a[k]+=(+x[k]||0)*(x.q||1);return a};
 const isToday=()=>ymd(cur)===ymd(logNow());
 const nowMeal=()=>{if(!isToday())return -1;const h=new Date().getHours();return h<2?2:h<13?0:h<17?1:2};
-const curMeal=()=>open!=null&&open>=0?open:Math.max(0,nowMeal());
+const curMeal=()=>open!=null&&open>=0&&open<SNACK?open:Math.max(0,nowMeal());
 const macroLine=x=>'<span class="pk">'+r(x.p)+' g białka</span> · <span class="ck">'+r(x.c)+' g węgli</span> · <span class="fk">'+r(x.f)+' g tłuszczu</span>';
 
 // ---------- logika makro ----------
@@ -500,10 +504,11 @@ function shares(){
 function mealPlan(i){const T=target(),sh=shares(),o={};for(const[m]of MK){const all=sh[m].reduce((a,b)=>a+b,0);o[m]=T[m]*sh[m][i]/all}return o}
 function mealTarget(i){
   const T=target(),sh=shares(),d=day(),o={};
+  if(i===SNACK){for(const[m]of MK)o[m]=0;return o}
   for(const[m]of MK){
-    let before=0;for(let j=0;j<i;j++)before+=sum(d.meals[j])[m];
+    let before=0;for(let j=0;j<i;j++)before+=sum(d.meals[j])[m];if(i>=1)before+=sum(d.meals[SNACK]||[])[m];
     const left=Math.max(0,T[m]-before);let w=0;for(let j=i;j<3;j++)w+=sh[m][j];
-    const all=sh[m].reduce((a,b)=>a+b,0),plan=T[m]*sh[m][i]/all;
+    const all=sh[m].reduce((a,b)=>a+b,0),sn=i>=1?sum(d.meals[SNACK]||[])[m]*sh[m][i]/(sh[m][1]+sh[m][2]):0,plan=Math.max(0,T[m]*sh[m][i]/all-sn);
     o[m]=Math.min(plan,left*sh[m][i]/w);
   }
   return o;
@@ -550,7 +555,7 @@ function whyTags(x,i){
   return out.sort((a,b)=>rank(b)-rank(a)||b.w-a.w).slice(0,3).map(o=>'<span class="tag t-'+o.c+'">'+esc(o.txt)+'</span>');
 }
 function lowExtras(){
-  const e=sum(day().meals.flat()),nm=nowMeal(),frac=nm<0?1:[0.28,0.72,1][nm];
+  const e=sum(day().meals.flat()),nm=nowMeal(),frac=nm<0?1:(sp=>[sp[0],sp[0]+sp[1],100][nm]/100)(splitOf());
   return MI.map(([k,n,u,d,g])=>({k,n,g,rel:S.mi[k]?e[k]/(S.mi[k]*frac):1}))
     .filter(x=>x.rel<0.6&&!(x.k==='vd'||x.k==='om')||x.rel<0.3).sort((a,b)=>a.rel-b.rel).slice(0,2)
     .map(x=>{const best=S.foods.filter(f=>SUGG.has(f.cat)&&fits(f,curMeal())&&(+f[x.k]||0)>0).sort((a,b)=>b[x.k]-a[x.k])[0];return{...x,best}});
@@ -602,7 +607,15 @@ const savedAs=items=>{const k=mealKey(items);return S.combos.find(z=>mealKey(z.i
 function renderMeals(){
   const d=day(),nm=nowMeal();
   if(open===null)open=nm<0?0:nm;
-  $('meals').innerHTML=MEALS.map((name,i)=>{
+  const itemList=(i,items)=>'<ul style="margin-top:12px">'+items.map((x,k)=>'<li class="row"><button class="nm rb" data-ed="'+i+','+k+'">'+esc(x.n)+qLabel(x)+'<small>'+macroLine({p:x.p*x.q,c:x.c*x.q,f:x.f*x.q})+'</small></button><button class="x" data-del="'+i+','+k+'" aria-label="Usuń '+esc(x.n)+'">✕</button></li>').join('')+'</ul>';
+  $('meals').innerHTML=ORDER.map(i=>{const name=MEALS[i];
+    if(i===SNACK){const items=d.meals[i],isOpen=open===i,y=new Date(cur);y.setDate(y.getDate()-1);const yItems=dayOf(y).meals[i];
+      return '<div class="card meal snack'+(isOpen?'':' closed')+'"><div class="mh"><h2 data-open="'+i+'" style="cursor:pointer">'+name+'</h2>'+
+        '<button class="ghost" data-open="'+i+'" aria-expanded="'+isOpen+'" style="min-height:44px">'+(isOpen?'Zwiń':'Rozwiń')+'</button></div>'+
+        (items.length?'<p class="small snsum">'+macroLine(sum(items))+'</p>':'')+
+        '<div class="body">'+(items.length?itemList(i,items):'')+
+        '<div class="acts"><button class="pri-btn" data-log="'+i+'">Dodaj</button><button class="soft" data-ai="'+i+'">Opisz</button>'+
+        (yItems.length&&!items.length?'<button class="ghost wide" data-rep="'+i+'">To samo co wczoraj</button>':'')+'</div></div></div>'}
     const pr=priority(i),isOpen=open===i,items=d.meals[i];
     const tag=pr.role==='post'?'Po treningu':pr.role==='pre'?'Przed treningiem':i===nm?'Teraz':'';
     const y=new Date(cur);y.setDate(y.getDate()-1);const yItems=dayOf(y).meals[i];
@@ -733,8 +746,10 @@ function asIfLogged(i,items,fn){const m=day().meals[i],n=m.length;m.push(...item
 function drawSum(){
   const el=$('lsum');if(!el)return;const items=tickedItems();if(!items.length){el.innerHTML='';return}
   const i=logMeal,ids=new Set(Object.keys(qty));
+  const seg='<div class="seg shareseg" role="group" aria-label="Moja część"><span class="mut">Moja część</span>'+SHARES.map(([v,n])=>'<button data-share="'+v+'" aria-pressed="'+(Math.abs(share-v)<1e-6)+'">'+n+'</button>').join('')+'</div>';
+  if(i===SNACK){const e=sum(day().meals[i].concat(items));el.innerHTML=seg+'<div class="lsum">'+MK.map(([m,n])=>'<span><b style="color:'+COL[m]+'">'+n+'</b> '+r(e[m])+' g</span>').join('')+'</div>';return}
   const r0=asIfLogged(i,items,()=>({t:mealTarget(i),e:sum(day().meals[i]),sg:suggest(i,true).filter(x=>!ids.has(x.id)).slice(0,3).map(x=>({x,tg:whyTags(x,i)[0]||''}))}));
-  el.innerHTML='<div class="seg shareseg" role="group" aria-label="Moja część"><span class="mut">Moja część</span>'+SHARES.map(([v,n])=>'<button data-share="'+v+'" aria-pressed="'+(Math.abs(share-v)<1e-6)+'">'+n+'</button>').join('')+'</div><div class="lsum">'+MK.map(([m,n])=>'<span><b style="color:'+COL[m]+'">'+n+'</b> '+amtS(r0.e[m],mealMin(i,m),r0.t[m])+'</span>').join('')+'</div>'+
+  el.innerHTML=seg+'<div class="lsum">'+MK.map(([m,n])=>'<span><b style="color:'+COL[m]+'">'+n+'</b> '+amtS(r0.e[m],mealMin(i,m),r0.t[m])+'</span>').join('')+'</div>'+
     (r0.sg.length?'<div class="addw"><span class="mut">Dorzuć:</span>'+r0.sg.map(o=>'<button class="chip addt" data-addtick="'+esc(o.x.id)+'">+ '+esc(o.x.n)+' '+o.tg+'</button>').join('')+'</div>':'');
 }
 function drawDone(){drawSum();const n=Object.keys(qty).length,b=$('ldone');b.disabled=!n;b.textContent=n?'Gotowe · dodaj '+n:'Zaznacz produkty'}
@@ -857,7 +872,7 @@ function openSend(payload,lead){
 function openImport(d){
   const have=new Set(S.foods.map(f=>f.n.toLowerCase())),haveZ=new Set(S.combos.map(z=>z.n.toLowerCase()));
   const nf=(d.f||[]).filter(x=>x&&x.n&&!have.has(String(x.n).toLowerCase())),nz=(d.z||[]).filter(z=>z&&z.n&&Array.isArray(z.items)&&!haveZ.has(String(z.n).toLowerCase()));
-  const lg=d.log&&Array.isArray(d.log.items)&&d.log.items.length?d.log:null,mi=lg?Math.max(0,Math.min(2,+lg.i||0)):0;
+  const lg=d.log&&Array.isArray(d.log.items)&&d.log.items.length?d.log:null,mi=lg?Math.max(0,Math.min(3,+lg.i||0)):0;
   if(!nf.length&&!nz.length&&!lg){toast('Wszystko z tego kodu już masz.');return}
   openDlg('Z claude.ai',(lg?'<h3 class="lbl" style="margin-top:0">Dodać do '+MEALS_GEN[mi]+(lg.d&&lg.d!==ymd(new Date())?' ('+esc(lg.d)+')':'')+'</h3><p class="small">'+esc(lg.items.map(x=>x.n).join(', '))+'</p>':'')+
    (nf.length?'<h3 class="lbl">Nowe produkty do listy</h3><p class="small">'+esc(nf.map(x=>x.n).join(', '))+'</p>':'')+
@@ -1026,6 +1041,7 @@ document.querySelector('.wrap').addEventListener('change',e=>{
   if(e.target.id==='imp'){const f=e.target.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);if(!d||!Array.isArray(d.foods)||!d.days)throw 0;if(!confirm('Zastąpić obecne dane tą kopią?'))return;localStorage.setItem(KEY,JSON.stringify(d));location.reload()}).catch(()=>toast('To nie wygląda na kopię z tej aplikacji.'));return}const mi=e.target.dataset.mi;if(mi){S.mi[mi]=Math.max(0,+e.target.value||0);save();renderHead();return}const tm=e.target.dataset.tgmin;if(tm){S.tgMin[tm]=Math.max(0,+e.target.value||0);save();renderHead();return}
   const t=e.target.dataset.tg;if(!t)return;const[k,m]=t.split(',');S.tg[k][m]=Math.max(0,+e.target.value||0);save();renderHead()});
 
+if(!(S.v>=31)){const x=NEW_FOODS.find(f=>f.id==='m70');if(!S.foods.some(f=>f.id==='m70'||f.n.toLowerCase()===x.n.toLowerCase()))S.foods.push({...x});const j=S.foods.find(f=>f.id==='m1');if(j&&j.s==='kubek 150 g')Object.assign(j,{s:'kubek 180 g',p:8.6,c:7.2,f:5.6,ca:216})}
 if(!(S.v>=30)){const x=NEW_FOODS.find(f=>f.id==='m69');if(!S.foods.some(f=>f.id==='m69'||f.n.toLowerCase()===x.n.toLowerCase()))S.foods.push({...x})}
 if(!(S.v>=29)){const x=NEW_FOODS.find(f=>f.id==='m68');if(!S.foods.some(f=>f.id==='m68'||f.n.toLowerCase()===x.n.toLowerCase()))S.foods.push({...x})}
 if(!(S.v>=28)){const x=NEW_FOODS.find(f=>f.id==='m67');if(!S.foods.some(f=>f.id==='m67'||f.n.toLowerCase()===x.n.toLowerCase()))S.foods.push({...x});const t=S.foods.find(f=>f.id==='m51');if(t&&t.f===11)Object.assign(t,{n:'Tuńczyk w oliwie',s:'puszka, ok. 120 g po odsączeniu',cat:'nabial',p:30,c:0,f:15.6,fe:1.6,ca:15,mg:35,vd:2.4,om:200,k:250,uf:12.8})}
@@ -1069,7 +1085,7 @@ if(!(S.v>=8)){
   if(pf&&!pf.skipped&&pf.kg&&S.tg.rest.p===r5(pf.kg*[2.0,1.6,1.8][pf.goal]))S.tg=calcTargets(pf);
   S.v=8;
 }
-if(S.v<30)S.v=30;
+if(S.v<31)S.v=31;
 if(!S.tgMin)S.tgMin=calcMin(S.profile,S.tg);
 save();
 render();
