@@ -408,7 +408,7 @@ const NEW_FOODS=[
   {id:'m67',n:'Czekoladka merci zimowa',s:'1 sztuka, 12,5 g',cat:'slodycze',p:0.9,c:6.2,f:4.7,mg:10,fe:0.2,ca:25},
   {id:'m68',n:'Miód wielokwiatowy',s:'1 łyżeczka, 8 g',cat:'dodatki',p:0,c:6.5,f:0},
   {id:'m69',n:'Kawa przelewowa V60, czarna',s:'kubek, 280 ml',cat:'dodatki',p:0.3,c:0,f:0.1,mg:20,k:140},
-  {id:'m70',n:'Mieszanka orzechów z żurawiną',s:'garść, 30 g',cat:'dodatki',p:3.6,c:12,f:9.6,fi:1.5,mg:45,fe:0.7,ca:15,uf:7.5,ve:1.5},
+  {id:'m70',n:'Mieszanka: żurawina, nerkowce, migdały',s:'1 łyżka, 12 g',cat:'dodatki',p:1.4,c:4.8,f:3.8,fi:0.6,mg:18,fe:0.3,ca:6,uf:3,ve:0.6},
   {id:'m55',n:'Makaron bolognese',s:'450 g',cat:'obiad',p:32,c:80,f:22,fi:6,fe:4,ca:80,mg:70,k:900,vc:15},
   {id:'m56',n:'Barszcz z uszkami',s:'talerz barszczu, 7 uszek z grzybami',cat:'obiad',p:7,c:43,f:5.5,fi:3.5,fe:2,ca:40,mg:35,k:650,vc:8},
   {id:'m63',n:'Pasta orzechowa 100%',s:'1 łyżka, 15 g',cat:'dodatki',p:3.9,c:2.9,f:6.9,fi:1.1,mg:25,fe:0.3,uf:6},
@@ -430,7 +430,7 @@ function calcMicros(pf){
 
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S)S={foods:START_FOODS.map(x=>({...x})),days:{},tg:{rest:{p:130,c:180,f:60},workout:{p:130,c:240,f:55}},wdays:[2,5],wtime:2,mi:{...MI_DEFAULT},combos:[],v:31};
+if(!S)S={foods:START_FOODS.map(x=>({...x})),days:{},tg:{rest:{p:130,c:180,f:60},workout:{p:130,c:240,f:55}},wdays:[2,5],wtime:2,mi:{...MI_DEFAULT},combos:[],v:32};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 // Upgrades for data saved by earlier versions
 if(!(S.v>=2)){for(const f of S.foods)for(const[k]of MI)if(f[k]==null)f[k]=0;S.mi=S.profile&&!S.profile.skipped?calcMicros(S.profile):{...MI_DEFAULT};S.v=2}
@@ -1041,6 +1041,7 @@ document.querySelector('.wrap').addEventListener('change',e=>{
   if(e.target.id==='imp'){const f=e.target.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);if(!d||!Array.isArray(d.foods)||!d.days)throw 0;if(!confirm('Zastąpić obecne dane tą kopią?'))return;localStorage.setItem(KEY,JSON.stringify(d));location.reload()}).catch(()=>toast('To nie wygląda na kopię z tej aplikacji.'));return}const mi=e.target.dataset.mi;if(mi){S.mi[mi]=Math.max(0,+e.target.value||0);save();renderHead();return}const tm=e.target.dataset.tgmin;if(tm){S.tgMin[tm]=Math.max(0,+e.target.value||0);save();renderHead();return}
   const t=e.target.dataset.tg;if(!t)return;const[k,m]=t.split(',');S.tg[k][m]=Math.max(0,+e.target.value||0);save();renderHead()});
 
+if(!(S.v>=32)){const x=S.foods.find(f=>f.id==='m70');if(x&&x.s==='garść, 30 g')Object.assign(x,{n:'Mieszanka: żurawina, nerkowce, migdały',s:'1 łyżka, 12 g',cat:'dodatki',p:1.4,c:4.8,f:3.8,fi:0.6,mg:18,fe:0.3,ca:6,uf:3,ve:0.6})}
 if(!(S.v>=31)){const x=NEW_FOODS.find(f=>f.id==='m70');if(!S.foods.some(f=>f.id==='m70'||f.n.toLowerCase()===x.n.toLowerCase()))S.foods.push({...x});const j=S.foods.find(f=>f.id==='m1');if(j&&j.s==='kubek 150 g')Object.assign(j,{s:'kubek 180 g',p:8.6,c:7.2,f:5.6,ca:216})}
 if(!(S.v>=30)){const x=NEW_FOODS.find(f=>f.id==='m69');if(!S.foods.some(f=>f.id==='m69'||f.n.toLowerCase()===x.n.toLowerCase()))S.foods.push({...x})}
 if(!(S.v>=29)){const x=NEW_FOODS.find(f=>f.id==='m68');if(!S.foods.some(f=>f.id==='m68'||f.n.toLowerCase()===x.n.toLowerCase()))S.foods.push({...x})}
@@ -1085,7 +1086,7 @@ if(!(S.v>=8)){
   if(pf&&!pf.skipped&&pf.kg&&S.tg.rest.p===r5(pf.kg*[2.0,1.6,1.8][pf.goal]))S.tg=calcTargets(pf);
   S.v=8;
 }
-if(S.v<31)S.v=31;
+if(S.v<32)S.v=32;
 if(!S.tgMin)S.tgMin=calcMin(S.profile,S.tg);
 save();
 render();
