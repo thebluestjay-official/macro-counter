@@ -232,6 +232,16 @@ li.row.on{flex-wrap:wrap;row-gap:0}
 .sgr{width:28px;height:28px;min-height:0;padding:0;border-radius:50%;border:0;background:transparent;color:var(--pur,#6a35d9);font-size:18px;line-height:1;cursor:pointer}
 .tag.t-h{background:#eef2ea;color:#4d6b3c}
 .sortseg{margin:8px 0 4px}
+.split{position:relative;height:44px;margin:14px 0 6px}
+.spbar{position:absolute;left:0;right:0;top:12px;height:20px;display:flex;border-radius:999px;overflow:hidden}
+.spbar i{flex-basis:0;display:block}.spbar i:nth-child(1){background:color-mix(in srgb,var(--pur) 30%,#fff)}.spbar i:nth-child(2){background:var(--pur)}.spbar i:nth-child(3){background:color-mix(in srgb,var(--pur) 60%,#fff)}
+.split input[type=range]{position:absolute;left:-15px;right:-15px;width:calc(100% + 30px);border:0;outline:0;box-shadow:none;padding:0;top:0;height:44px;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
+.split input[type=range]::-webkit-slider-runnable-track{background:none;height:44px}
+.split input[type=range]::-moz-range-track{background:none}
+.split input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:30px;height:30px;margin-top:7px;border-radius:50%;background:#fff;border:3px solid var(--pur);box-shadow:0 2px 6px #0003;cursor:grab}
+.split input[type=range]::-moz-range-thumb{pointer-events:auto;width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--pur);box-shadow:0 2px 6px #0003;cursor:grab}
+.split input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--pur);outline-offset:2px}
+.splist{list-style:none;padding:0;margin:6px 0 4px}.splist li{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;padding:7px 0;border-bottom:1px solid var(--line)}.splist li:last-child{border:0}.splist .spv{margin-left:auto;font-weight:800;color:var(--pur)}.splist small{flex-basis:100%;font-size:12.5px}
 .shareseg{margin:0 0 8px;align-items:center}.shareseg .mut{font-size:12.5px;padding:0 6px 0 10px;white-space:nowrap}.shareseg button{min-height:34px;padding:0 4px}.shareseg button:first-of-type{flex:none;padding:0 12px}
 .lsum{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px;white-space:nowrap}.lsum b{font-weight:700}
 .addw{display:flex;gap:6px;overflow-x:auto;align-items:center;margin-bottom:8px;scrollbar-width:none}.addw .mut{font-size:13px;flex:none}
@@ -472,9 +482,11 @@ const curMeal=()=>open!=null&&open>=0?open:Math.max(0,nowMeal());
 const macroLine=x=>'<span class="pk">'+r(x.p)+' g białka</span> · <span class="ck">'+r(x.c)+' g węgli</span> · <span class="fk">'+r(x.f)+' g tłuszczu</span>';
 
 // ---------- logika makro ----------
-// Obiad is the main meal: it gets ~45% of the day, breakfast and supper ~27% each
-const BASE=[1,1.6,1];
+// The day's split between meals, in % (Cele → Podział dnia). Obiad is the biggest by default.
+const SPLIT0=[28,44,28];
+const splitOf=()=>Array.isArray(S.split)&&S.split.length===3?S.split:SPLIT0;
 function shares(){
+  const BASE=splitOf();
   if(dtype()==='rest')return{p:BASE,c:BASE,f:BASE,role:['','','']};
   const role=['','',''];let c,f;
   switch(S.wtime){
@@ -485,6 +497,7 @@ function shares(){
   }
   return{p:BASE,c:c.map((v,i)=>v*BASE[i]),f:f.map((v,i)=>v*BASE[i]),role};
 }
+function mealPlan(i){const T=target(),sh=shares(),o={};for(const[m]of MK){const all=sh[m].reduce((a,b)=>a+b,0);o[m]=T[m]*sh[m][i]/all}return o}
 function mealTarget(i){
   const T=target(),sh=shares(),d=day(),o={};
   for(const[m]of MK){
@@ -636,7 +649,7 @@ function renderSet(){
    '<h3 class="lbl">Minimum (każdego dnia)</h3><div class="grid3">'+MK.map(([m,n])=>'<div><label for="tm-'+m+'">'+n+' (g)</label><input id="tm-'+m+'" type="number" inputmode="numeric" min="0" value="'+S.tgMin[m]+'" data-tgmin="'+m+'"></div>').join('')+'</div>'+
    '<h3 class="lbl">Codziennie</h3><div class="grid2">'+MI.map(([k,n,u])=>'<div><label for="mi-'+k+'">'+n+' ('+u+')</label><input id="mi-'+k+'" type="number" inputmode="decimal" min="0" value="'+S.mi[k]+'" data-mi="'+k+'"></div>').join('')+'</div>'+
    '<p class="note">Każdą liczbę możesz poprawić. Zmiany zapisują się od razu.</p></div>'+
-   '<div class="card"><h2 style="font-size:22px">Dni treningowe</h2><div class="days" style="margin-top:10px">'+WDO.map(i=>'<button data-wd="'+i+'" aria-pressed="'+S.wdays.includes(i)+'">'+WDN[i]+'</button>').join('')+'</div>'+
+   splitCard()+'<div class="card"><h2 style="font-size:22px">Dni treningowe</h2><div class="days" style="margin-top:10px">'+WDO.map(i=>'<button data-wd="'+i+'" aria-pressed="'+S.wdays.includes(i)+'">'+WDN[i]+'</button>').join('')+'</div>'+
    '<h2 style="font-size:22px;margin-top:18px">Kiedy trenujesz</h2><div class="opts" style="margin-top:10px">'+WT.map((w,i)=>'<button class="opt" data-wt="'+i+'" aria-pressed="'+(S.wtime===i)+'">'+w+'</button>').join('')+'</div></div>'+
    '<div class="card"><details><summary>Skąd te liczby</summary>'+
    '<p class="small">Zapotrzebowanie na energię jest szacowane wzorem Mifflina–St Jeora i Twoją codzienną aktywnością. Aplikacja używa tej liczby w tle i nigdy jej nie pokazuje.</p>'+
@@ -648,7 +661,23 @@ function renderSet(){
    keyCard()+'<div class="card"><h2 style="font-size:22px">Twoje dane</h2><p class="small">Wszystko, co tu wpisujesz, jest zapisane tylko na tym urządzeniu. Nie trafia do Claude ani na żaden serwer. Do Claude wysyłany jest wyłącznie opis lub zdjęcie z „Opisz”, w chwili szacowania. Wyczyszczenie danych przeglądarki albo odinstalowanie aplikacji usuwa też dane, więc co jakiś czas pobierz kopię.</p>'+
    '<div class="grid2" style="margin:10px 0"><button class="soft" id="exp">Pobierz kopię</button><label for="imp" class="ghost" style="display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:999px;border:2px solid var(--line);background:#fff;font-weight:600;cursor:pointer;margin:0">Wczytaj kopię</label><input id="imp" type="file" accept="application/json,.json" hidden></div>'+
    '<button class="ghost" id="reset" style="width:100%">Wyczyść wszystkie dane</button></div>';
+  wireSplit();
 }
+function splitCard(){const[a,b]=splitOf();
+  return '<div class="card"><h2 style="font-size:22px">Podział dnia</h2><div class="split"><div class="spbar" aria-hidden="true"><i id="sp-0"></i><i id="sp-1"></i><i id="sp-2"></i></div>'+
+   '<input type="range" id="sp-a" min="0" max="100" step="1" value="'+a+'" aria-label="Granica: śniadanie i obiad">'+
+   '<input type="range" id="sp-b" min="0" max="100" step="1" value="'+(a+b)+'" aria-label="Granica: obiad i kolacja"></div><ul class="splist" id="sp-list"></ul>'+
+   '<button class="lnk" id="sp-reset">Przywróć 28 / 44 / 28</button></div>'}
+function drawSplit(){const sp=splitOf();if(!$('sp-list'))return;
+  sp.forEach((v,i)=>{$('sp-'+i).style.flexGrow=v});
+  $('sp-list').innerHTML=MEALS.map((n,i)=>'<li><b>'+n+'</b><span class="spv">'+sp[i]+'%</span><small>'+macroLine(mealPlan(i))+'</small></li>').join('')}
+function wireSplit(){const A=$('sp-a'),B=$('sp-b');if(!A)return;const MIN=10;
+  const upd=src=>{let a=+A.value,b=+B.value;
+    if(src===A){a=Math.max(MIN,Math.min(a,b-MIN));A.value=a}else{b=Math.min(100-MIN,Math.max(b,a+MIN));B.value=b}
+    S.split=[a,b-a,100-b];save();drawSplit()};
+  A.oninput=()=>upd(A);B.oninput=()=>upd(B);
+  $('sp-reset').onclick=()=>{delete S.split;save();A.value=SPLIT0[0];B.value=SPLIT0[0]+SPLIT0[1];drawSplit()};
+  drawSplit()}
 function pasteCard(){return inApp?'<div class="card"><h2 style="font-size:22px">Wklej z claude.ai</h2><p class="small">Jeśli przycisk „Wyślij do aplikacji Makro” na claude.ai nie otworzył aplikacji, wklej tu skopiowany kod.</p><textarea class="code" id="pa-in" placeholder="MAKRO:…"></textarea><button class="soft" id="pa-go" style="width:100%;margin-top:8px">Wczytaj</button></div>':''}
 function keyCard(){const k=apiKey();
   return pasteCard()+'<div class="card"><h2 style="font-size:22px">Zdjęcia i opisy</h2><p class="small">Za darmo: opisz posiłek w wersji na claude.ai i stuknij „Wyślij do aplikacji Makro”. Opcjonalnie, za dopłatą: własny klucz API Claude (platform.claude.com, płatne za użycie, kilka groszy za posiłek) i szacowanie działa też tutaj. Klucz zostaje tylko na tym urządzeniu i jest wysyłany wyłącznie do Anthropic razem z opisem albo zdjęciem. Nie trafia do kopii zapasowej.</p>'+
